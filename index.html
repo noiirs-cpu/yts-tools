@@ -1049,7 +1049,7 @@
     <div class="quick" id="sumNoteQuick"></div>
     <div id="sumKeyBox">
       <label for="gemKey">Gemini API key <span style="font-weight:400;color:var(--muted)">ขอฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></span></label>
-      <input type="password" id="gemKey" placeholder="AIza..." autocomplete="off">
+      <input type="password" id="gemKey" placeholder="ไม่ใส่ก็ได้ กดปุ่มแล้วเว็บจะคัดลอกพรอมต์และเปิด Gemini ให้" autocomplete="off">
       <label class="check"><input type="checkbox" id="rememberGemKey"> จำ key ไว้ในเบราว์เซอร์นี้ (ไม่ต้องติ๊ก ถ้าใช้เครื่องร่วมกับคนอื่น)</label>
       <button class="primary" id="sumBtn">สรุปเลย</button>
     </div>
@@ -1091,7 +1091,7 @@
     <div class="quick" id="swVibeQuick"></div>
     <div id="swKeyBox">
       <label for="swKey">Gemini API key <span style="font-weight:400;color:var(--muted)">ขอฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></span></label>
-      <input type="password" id="swKey" placeholder="AIza..." autocomplete="off">
+      <input type="password" id="swKey" placeholder="ไม่ใส่ก็ได้ กดปุ่มแล้วเว็บจะคัดลอกพรอมต์และเปิด Gemini ให้" autocomplete="off">
       <label class="check"><input type="checkbox" id="swRemember"> จำ key ไว้ในเบราว์เซอร์นี้ (ไม่ต้องติ๊ก ถ้าใช้เครื่องร่วมกับคนอื่น)</label>
     </div>
     <p class="hint" id="swClaudeNote" hidden>บนลิงก์นี้ Claude เขียนให้เลย ไม่ต้องใช้ key (ครั้งแรกจะมีหน้าต่างขออนุญาต กดอนุญาตได้เลย)</p>
@@ -3751,6 +3751,12 @@ function geminiWrite(text, key) {
   return call([{ google_search: {} }]).catch(() => call());
 }
 
+// No key: copy the prompt (the panel shows how to paste it), then open Gemini in a new tab.
+async function promptToGemini(showPanel) {
+  await showPanel();
+  window.open('https://gemini.google.com/app', '_blank', 'noopener');
+}
+
 setupQuick('sumNoteQuick', 'sumNote', ['คนในคลิปเป็นใคร', 'เกิดที่ประเทศไหน', 'มีข่าวต่อไหม', 'คลิปจริงหรือจัดฉาก'].map(t => ({ label: t, value: t })));
 {
   const k = store.get('gemKey');
@@ -3772,7 +3778,7 @@ $('sumBtn').addEventListener('click', async () => {
   if (!isYouTube(link)) return fail('ใช้ได้เฉพาะลิงก์ YouTube');
   let videoId;
   try { videoId = extractVideoId(link); } catch { return fail('อ่านลิงก์ YouTube นี้ไม่ได้ ลองคัดลอกลิงก์ใหม่'); }
-  if (!key) return fail('กรุณาใส่ Gemini API key (ขอฟรีที่ Google AI Studio) หรือกด "คัดลอกพรอมต์" ด้านล่างไปวางเอง');
+  if (!key) return promptToGemini(sumPrompt);
   store.set('gemKey', $('rememberGemKey').checked ? key : null);
   btn.disabled = true; result.hidden = true;
   try {
@@ -3799,12 +3805,9 @@ $('sumBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-$('sumPromptLink').addEventListener('click', async e => {
-  e.preventDefault();
-  const link = $('sumLink').value.trim();
-  await showPromptPanel($('sumPanel'), SUMMARY_PROMPT({ link: link || '(วางลิงก์ YouTube)', note: $('sumNote').value.trim() }),
-    'story-summary_youtube.txt', 'เปิด Gemini แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง Gemini ดูคลิป YouTube จากลิงก์ได้เลย');
-});
+const sumPrompt = () => showPromptPanel($('sumPanel'), SUMMARY_PROMPT({ link: $('sumLink').value.trim() || '(วางลิงก์ YouTube)', note: $('sumNote').value.trim() }),
+  'story-summary_youtube.txt', 'เปิด Gemini แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง Gemini ดูคลิป YouTube จากลิงก์ได้เลย');
+$('sumPromptLink').addEventListener('click', e => { e.preventDefault(); sumPrompt(); });
 
 // ═════════════ Script writer: proven script -> 3 new scripts in that style ═════════════
 // Gemini (viewer's own key) studies why the reference worked and writes three new scripts by the rules
@@ -3894,7 +3897,7 @@ $('swBtn').addEventListener('click', async () => {
   status.className = 'status'; status.textContent = '';
   const fail = msg => { status.className = 'status err'; status.textContent = msg; };
   if (swWords(ref) < 20) return fail('กรุณาวางสคริปต์ต้นแบบ (อย่างน้อยสัก 20 คำ)');
-  if (!swSample && !key) return fail('กรุณาใส่ Gemini API key (ขอฟรีที่ Google AI Studio) หรือกด "คัดลอกพรอมต์" ด้านล่างไปวางเอง');
+  if (!swSample && !key) return promptToGemini(swPrompt);
   if (!swSample) store.set('gemKey', $('swRemember').checked ? key : null);
   btn.disabled = true; result.hidden = true;
   try {
@@ -3937,12 +3940,9 @@ $('swBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-$('swPromptLink').addEventListener('click', async e => {
-  e.preventDefault();
-  const ref = $('swRef').value.trim();
-  await showPromptPanel($('swPanel'), WRITER_PROMPT({ ref: ref || '(วางสคริปต์ต้นแบบที่นี่)', niche: $('swNiche').value.trim(), vibe: $('swVibe').value.trim() }),
-    'script-writer.txt', 'เปิด Gemini, Claude หรือ ChatGPT แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง');
-});
+const swPrompt = () => showPromptPanel($('swPanel'), WRITER_PROMPT({ ref: $('swRef').value.trim() || '(วางสคริปต์ต้นแบบที่นี่)', niche: $('swNiche').value.trim(), vibe: $('swVibe').value.trim() }),
+  'script-writer.txt', 'เปิด Gemini, Claude หรือ ChatGPT แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง');
+$('swPromptLink').addEventListener('click', e => { e.preventDefault(); swPrompt(); });
 
 // ═════════════ CapCut + Claude install guide ═════════════
 // The file students give to Claude Code is embedded here so the page works offline and on the link.
