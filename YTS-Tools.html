@@ -3734,13 +3734,21 @@ async function gemini(path, key, init = {}) {
   const j = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = j.error?.message || res.statusText;
-    if (/API key not valid|API_KEY_INVALID/i.test(msg) || res.status === 401 || res.status === 403) throw new Error('Gemini API key ไม่ถูกต้อง');
+    if (/API key not valid|API_KEY_INVALID/i.test(msg) || res.status === 401 || res.status === 403) throw new Error('Gemini API key ใช้ไม่ได้ ลองคัดลอก key มาวางใหม่ให้ครบ ถ้ายังไม่ได้ ให้ลบ key เดิมแล้วกด Create API key ใหม่ที่ Google AI Studio');
     if (/prepay|credits are depleted|billing/i.test(msg)) throw new Error('เครดิต Gemini ของ key นี้หมด เข้า Google AI Studio เพื่อเติมเครดิต หรือใช้ key อื่น');
     if (res.status === 429) throw new Error('ใช้ Gemini ฟรีเกินโควต้าแล้ว รอสักครู่แล้วลองใหม่');
     if (/fetch content/i.test(msg)) throw new Error('Gemini เปิดคลิปนี้ไม่ได้ (คลิปอาจเป็นส่วนตัว หรือถูกจำกัดอายุ)');
     throw new Error(msg);
   }
   return j;
+}
+
+// Free keys can't use Google Search on the newest Flash models, so when the search call fails, write without it.
+function geminiWrite(text, key) {
+  const call = tools => gemini('/v1beta/models/gemini-flash-latest:generateContent', key, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text }] }], ...(tools && { tools }) }) });
+  return call([{ google_search: {} }]).catch(() => call());
 }
 
 setupQuick('sumNoteQuick', 'sumNote', ['คนในคลิปเป็นใคร', 'เกิดที่ประเทศไหน', 'มีข่าวต่อไหม', 'คลิปจริงหรือจัดฉาก'].map(t => ({ label: t, value: t })));
@@ -3902,9 +3910,7 @@ $('swBtn').addEventListener('click', async () => {
       if (!text) throw new Error('Claude ไม่ได้ตอบกลับมา ลองใหม่อีกครั้ง');
     } else {
       status.textContent = 'Gemini กำลังแกะสไตล์และเขียน 3 สคริปต์... (ประมาณ 30-90 วินาที)';
-      const j = await gemini('/v1beta/models/gemini-flash-latest:generateContent', key, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }) });
+      const j = await geminiWrite(prompt, key);
       const cand = j.candidates?.[0];
       text = (cand?.content?.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('').trim();
       if (!text) throw new Error(cand?.finishReason === 'SAFETY' || j.promptFeedback?.blockReason ? 'Gemini ไม่ยอมเขียนเรื่องนี้ (ติดเรื่องความปลอดภัยของเนื้อหา)' : 'Gemini ไม่ได้ตอบกลับมา ลองใหม่อีกครั้ง');
@@ -4596,9 +4602,7 @@ $('autoBtn').addEventListener('click', async () => {
   try {
     // 1. script + shot list
     autoStep(0, 'run', 'Gemini กำลังเขียน (ประมาณ 20-60 วินาที)');
-    const j = await gemini('/v1beta/models/gemini-flash-latest:generateContent', gemKey, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: AUTO_PROMPT({ idea, lang, sec }) }] }], tools: [{ google_search: {} }] }) });
+    const j = await geminiWrite(AUTO_PROMPT({ idea, lang, sec }), gemKey);
     const cand = j.candidates?.[0];
     const text = (cand?.content?.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('').trim();
     if (!text) throw new Error(cand?.finishReason === 'SAFETY' || j.promptFeedback?.blockReason ? 'Gemini ไม่ยอมเขียนเรื่องนี้ (ติดเรื่องความปลอดภัยของเนื้อหา)' : 'Gemini ไม่ได้ตอบกลับมา ลองใหม่อีกครั้ง');
