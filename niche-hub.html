@@ -11,6 +11,11 @@
             theme: {
                 extend: {
                     colors: {
+                        slate: { 100: '#EEF0FF', 200: '#DDE0FB', 300: '#CDD1F5', 400: '#B7BDEB', 500: '#9DA3DC', 700: '#383C8C', 800: '#25276C', 900: '#191A52' },
+                        red: { 300: '#FFB0E4', 400: '#FF8FD6', 500: '#F53FB5', 600: '#D3198F', 950: '#3A1670' },
+                        pink: { 400: '#FF8FD6', 500: '#EE3FB5', 600: '#D3198F', 700: '#A51DB4' },
+                        purple: { 300: '#C9B8FF', 400: '#A98BFF', 500: '#7337CC', 600: '#A51DB4', 700: '#8A1CA4' },
+                        cyan: { 300: '#A6F4FF', 400: '#6BE4FF', 500: '#3CC4FF', 600: '#22A6EA' },
                         brand: {
                             red: '#FF0000',
                             purple: '#8B5CF6',
@@ -24,24 +29,24 @@
                         }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'Sarabun', 'sans-serif']
+                        sans: ['IBM Plex Sans Thai', 'sans-serif']
                     }
                 }
             }
         }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
         body {
-            font-family: 'Inter', 'Sarabun', sans-serif;
-            background-color: #080C14;
-            color: #F8FAFC;
-            background-image: 
-                radial-gradient(at 10% 10%, rgba(236, 72, 153, 0.12) 0px, transparent 50%),
-                radial-gradient(at 90% 20%, rgba(139, 92, 246, 0.15) 0px, transparent 50%),
-                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+            font-family: 'IBM Plex Sans Thai', sans-serif;
+            background-color: #0F1038;
+            color: #EEF0FF;
+            background-image:
+                radial-gradient(1000px 760px at 82% 40px, #2B1C80, transparent 72%),
+                radial-gradient(900px 620px at 0 380px, #14408C, transparent 70%);
+            background-repeat: no-repeat;
             background-attachment: fixed;
         }
 
@@ -49,25 +54,25 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #0F172A;
+            background: #0F1038;
         }
         ::-webkit-scrollbar-thumb {
-            background: #334155;
+            background: #383C8C;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
+            background: #6E73BE;
         }
 
         .glass-panel {
-            background: rgba(30, 41, 59, 0.65);
+            background: rgba(25, 26, 82, 0.8);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .glass-nav {
-            background: rgba(15, 23, 42, 0.88);
+            background: rgba(15, 16, 56, 0.9);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
