@@ -864,6 +864,18 @@
       <div class="actions" style="margin-top:8px"><a class="ghost" id="swOpen" href="#" target="_blank" rel="noopener" hidden>เปิดหน้า watch</a>
         <span class="hint" id="swWatch" style="margin:0"></span></div>
     </details>
+    <details class="howto">
+      <summary>เกณฑ์ 7 ข้อที่ระบบใช้เขียนสคริปต์</summary>
+      <ol class="hint" style="margin:12px 0 4px;padding-left:22px;line-height:1.9">
+        <li><b>ฮุกหยุดนิ้ว:</b> ทำให้อยากรู้โดยไม่ใช้คำถาม</li>
+        <li><b>ดูต่อจนจบ:</b> มีเดิมพัน และตึงขึ้นเรื่อยๆ</li>
+        <li><b>อารมณ์ชัด 1 อย่าง:</b> เศร้า พอใจ ดีใจ ซึ้งใจ อุ่นใจ หรือสะใจ</li>
+        <li><b>34-40 วินาที:</b> 119-140 คำ (3.5 คำต่อวินาที)</li>
+        <li><b>ภาษาคนจริง:</b> ฟังเหมือนเล่าให้เพื่อนฟัง ไม่เหมือน AI</li>
+        <li><b>คำง่าย:</b> เด็กฟังแล้วเข้าใจ คะแนนอ่านง่าย 90 ขึ้นไป</li>
+        <li><b>คำตอบอยู่ที่ payoff:</b> ไม่เฉลยก่อนช่วงท้าย และไม่มีประโยคขอไลก์หรือกดติดตาม</li>
+      </ol>
+    </details>
     <label for="swRef">สคริปต์ต้นแบบที่ยอดวิวดี <span style="font-weight:400;color:var(--muted)">จากช่องตัวเองหรือช่องคู่แข่ง วาง transcript ได้เลย</span></label>
     <textarea id="swRef" rows="7" placeholder="วางสคริปต์หรือ transcript ที่นี่"></textarea>
     <div class="hint" id="swRefCount" style="margin:4px 0 0"></div>
@@ -1050,7 +1062,7 @@
         <div><label for="autoLang">ภาษาสคริปต์</label>
           <select id="autoLang"><option value="English">English</option><option value="ไทย">ไทย</option></select></div>
         <div><label for="autoLen">ความยาว</label>
-          <select id="autoLen"><option value="30">30 วินาที</option><option value="45" selected>45 วินาที (แนะนำ)</option><option value="60">60 วินาที</option></select></div>
+          <select id="autoLen"><option value="30">30 วินาที</option><option value="37" selected>34-40 วินาที (แนะนำ)</option><option value="45">45 วินาที</option><option value="60">60 วินาที</option></select></div>
         <div><label for="autoFoot">ภาพประกอบ</label>
           <select id="autoFoot"><option value="pexels">ภาพจาก Pexels (ฟรี ต้องมี key)</option><option value="mine">คลิปของฉันเอง</option><option value="color">พื้นหลังสี (ไม่ใช้ภาพ)</option></select></div>
         <div><label for="autoVoice">เสียงพากย์</label>
@@ -4007,7 +4019,7 @@ const SUMMARY_PROMPT = ({ link, note }) => `ช่วยดูคลิป YouTu
 4. ตอนจบ: จบยังไง มีอะไรหักมุมไหม
 5. คำพูดหรือข้อความบนจอที่สำคัญ (ถ้าเป็นภาษาอื่นให้แปลเป็นไทย)
 6. บริบทที่ควรรู้: สถานที่ ประเทศ ที่มาของคลิป หรือข่าวที่เกี่ยวข้อง (บอกว่าข้อไหนยืนยันได้ ข้อไหนเป็นการคาดเดา)
-7. มุมเล่าสำหรับทำ YouTube Shorts commentary 3 มุม พร้อมประโยคเปิด (hook) ภาษาไทยมุมละ 1 ประโยค
+7. มุมเล่าสำหรับทำ YouTube Shorts commentary 3 มุม พร้อมประโยคเปิด (hook) ภาษาไทยมุมละ 1 ประโยค (ไม่เป็นประโยคคำถาม และไม่เฉลยคำตอบ)
 8. ข้อควรระวัง: มีเด็ก หน้าคน ทะเบียนรถ ความรุนแรง หรือเพลงติดลิขสิทธิ์ ที่ควรเบลอหรือตัดออกไหม${note ? `\n\nสิ่งที่อยากรู้เพิ่ม: ${note}` : ''}`;
 
 async function gemini(path, key, init = {}) {
@@ -4095,7 +4107,21 @@ $('sumPromptLink').addEventListener('click', e => { e.preventDefault(); sumPromp
 // ═════════════ Script writer: proven script -> 3 new scripts in that style ═════════════
 // Gemini (viewer's own key) studies why the reference worked and writes three new scripts by the rules
 // below; each script comes back in its own text block so the page can count words and offer a copy button.
-const SW_VIBES = ['ตลก', 'เสียดสี', 'น่ารัก', 'ฮีลใจ', 'ใจฟู', 'ซึ้ง', 'ช็อก / ไม่น่าเชื่อ', 'เล่าแบบสนุก'];
+const SW_VIBES = ['ตลก', 'เสียดสี', 'น่ารัก', 'ฮีลใจ', 'ใจฟู', 'ซึ้ง', 'ช็อก / ไม่น่าเชื่อ', 'สะใจ', 'พอใจ', 'เล่าแบบสนุก'];
+
+// The script rules both prompts share (the 7 script criteria, Dec 2026).
+const STORY_RULES = `- Before writing, fix two things: the ONE question the hook opens in the viewer's mind, and its ANSWER. Keep the answer out of the script until the payoff.
+- Hook: the first sentence is sharp and short (10 words or fewer): a surprising result, a contradiction, or an action already happening. Never a question. Say what happened, never how or why. No intro, no "Did you know".
+- Second sentence: make the hook stranger and promise something bigger, still without the answer.
+- Tension: show early what someone can lose or win, then let it get worse step by step. Each sentence answers the last one and opens the next. Right before the payoff, one line makes the question sharper.
+- Payoff: in the last quarter, 25 words or fewer. Answer the hook directly and fast, then end right away. A loop is fine only if the last line flows back into the hook by itself.
+- One clear emotion, planted from the start so the ending delivers it: sad, satisfied, happy, touching, heartwarming, or the sweetness of payback.
+- Sound like a real person telling a friend, not like AI. Mix short and longer sentences. Keep 2 or 3 light jokes or twists that come from the true story itself.
+- Cut filler, and cut connector words (so, now, because of that, and then) when the meaning survives without them. Do not cut the twists or the jokes.
+- Easy words: an 8-year-old understands every word by ear. Prefer words of one or two syllables and short sentences. Swap any word a child would not know.
+- No call to action: no "like", "subscribe", "follow", "share" or "comment below".
+- Facts must be true and advertiser-friendly. Never invent a fact, number or quote to add drama. No preaching.
+- Before you answer, check the script against every rule above and rewrite what fails.`;
 
 const WRITER_PROMPT = ({ ref, niche, vibe }) => `You are the best YouTube Shorts scriptwriter for an American audience.
 
@@ -4109,20 +4135,16 @@ Then write 3 brand-new Shorts scripts in that style, each on a different topic${
 Do NOT retell the reference: no same topic, facts, or sentences. If you can search the web, use it to make sure each topic is real and not already overdone on YouTube; otherwise rely on what you know. Pick fresh angles.
 
 RULES
-- Hook: the first sentence is sharp and short (10 words or fewer): a contradiction, a surprising claim, or a curiosity gap. No intro, no "Did you know".
-- Cut every filler word. Every sentence must push the story forward.
+${STORY_RULES}
 - Relatable: tie the story to everyday life the viewer knows (home, school, work, phone, food, pets, family, friends).
-- Payoff: make it the sharpest line in the script, deliver it fast near the end, then end right away. Add a loop only if it fits naturally (the last line flows back into the hook and ends mid-sentence; never "which is why").
-- A 13-year-old must understand every word. Short, clear sentences.
 - Use words real Americans actually say today: casual and current. But never say "in America" or name the audience in the script itself; just tell the story. No AI words or YouTuber clichés (delve, tapestry, testament, journey, realm, buckle up, let's dive in, in today's video, game-changer, mind-blowing).
-- Emotion: make it touch people. Feeling: ${vibe || 'pick what fits each story: funny, satirical, cute, healing, or heartwarming'}.
-- Make people want to like and comment without asking them to: no "like", "subscribe", or "comment below". End on something relatable, a twist, or a thought people will want to answer.
-- Length: 90 to 115 words per script. Count carefully.
-- Facts must be true and advertiser-friendly. No preaching.
+- Feeling of each script: ${vibe || 'pick the one that fits each story best'}.
+- Length: 119 to 140 words per script (34 to 40 seconds at 3.5 words per second). Count carefully.
 
 OUTPUT FORMAT (notes in Thai, scripts in English), exactly like this for each script:
 **สคริปต์ 1: (ชื่อเรื่องภาษาไทย)**
 อารมณ์: ... | ฮุกแบบ: ...
+คำถามในใจคนดู: ... | คำตอบที่ payoff: ...
 \`\`\`text
 (the script, English, ready to read aloud, no labels)
 \`\`\`
@@ -4133,6 +4155,23 @@ Then finish with:
 - (3 ข้อ ภาษาไทย)`;
 
 const swWords = t => (t.trim().match(/\S+/g) || []).length;
+// shortcut: syllables come from a spelling rule, off by one on odd words; use a dictionary if single words ever matter.
+const swSyll = w => {
+  w = w.toLowerCase().replace(/'s$|'/g, '');
+  let n = (w.match(/[aeiouy]+/g) || []).length;
+  if (n > 1 && /[^aeiouyl]e$|[^aeiouy]les$/.test(w)) n--;
+  if (n > 1 && /[^aeioutd]ed$/.test(w)) n--;
+  if (n > 1 && /[^aeiouyscgxz]es$/.test(w) && !w.endsWith('les')) n--;
+  return Math.max(n, 1);
+};
+// Flesch Reading Ease (90+ = a child follows it by ear) and the long words to look at.
+const swEase = t => {
+  const words = t.replace(/-/g, ' ').replace(/’/g, "'").match(/[A-Za-z']+|\d+/g) || [];
+  if (!words.length) return null;
+  const sents = Math.max(1, (t.match(/[.!?]+(?=["”’']*(\s|$))/g) || []).length);
+  return { score: Math.round(206.835 - 1.015 * words.length / sents - 84.6 * words.reduce((a, w) => a + swSyll(w), 0) / words.length),
+    long: [...new Set(words.map(w => w.toLowerCase()).filter(w => swSyll(w) >= 3))] };
+};
 
 function renderWriter(text) {
   const out = [];
@@ -4206,9 +4245,11 @@ $('swBtn').addEventListener('click', async () => {
       ถ้าไม่ชอบทั้งหมด กด "เขียน 3 สคริปต์" อีกครั้งเพื่อได้ชุดใหม่</p><div class="md">${renderWriter(text)}</div>`;
     const boxes = [...result.querySelectorAll('.sw-edit')], counts = [...result.querySelectorAll('.sw-count')];
     const recount = i => {
-      const w = swWords(boxes[i].value), ok = w >= 90 && w <= 115;
-      counts[i].textContent = `${w} คำ${ok ? '' : ' (ควรอยู่ระหว่าง 90-115 คำ)'}`;
-      counts[i].classList.toggle('bad', !ok);
+      const w = swWords(boxes[i].value), ok = w >= 119 && w <= 140, ease = swEase(boxes[i].value);
+      counts[i].textContent = `${w} คำ ≈ ${Math.round(w / 3.5)} วิ${ok ? '' : ' (ควรอยู่ระหว่าง 119-140 คำ)'}`
+        + (ease ? ` · อ่านง่าย ${ease.score}${ease.score >= 90 ? ' ✓' : ' (ควร 90 ขึ้นไป)'}` : '')
+        + (ease?.long.length ? ` · คำยาว: ${ease.long.join(', ')}` : '');
+      counts[i].classList.toggle('bad', !ok || (ease && ease.score < 90));
     };
     boxes.forEach((b, i) => { recount(i); b.addEventListener('input', () => recount(i)); });
     result.querySelectorAll('.sw-copy').forEach(b => b.addEventListener('click', async () => {
@@ -4248,7 +4289,7 @@ const GUIDE_ITEMS = [
     how: ['เลือกนีชและกลุ่มคนดู', 'กด "สร้างพรอมต์คีย์เวิร์ด"', 'วางใน Gemini หรือ Claude'], need: 'ไม่ต้องใช้ key' },
   { tab: 'clips', icon: '🎬', title: 'หาคลิป X / IG', what: 'สร้างคำสั่งให้ Claude Code หาคลิปที่เอนเกจเมนต์ดีจาก X, IG, Facebook, TikTok ที่ทำ commentary ได้ แล้วโหลดลงเครื่อง',
     how: ['เลือกนีชและจำนวนคลิป', 'กด "สร้างคำสั่งหาคลิป"', 'วางใน Claude Code หรือกด "เปิดเว็บแมว" (cobalt.tools) เพื่อโหลดเอง'], need: 'โหลดอัตโนมัติต้องใช้ Claude Code (Desktop)' },
-  { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'วางสคริปต์หรือ transcript ที่ยอดวิวดี (ช่องเราหรือคู่แข่ง) แล้วได้สคริปต์ใหม่สไตล์เดียวกัน 3 เรื่อง ยาว 90-115 คำ ฮุกคม payoff แรง',
+  { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'วางสคริปต์หรือ transcript ที่ยอดวิวดี (ช่องเราหรือคู่แข่ง) แล้วได้สคริปต์ใหม่สไตล์เดียวกัน 3 เรื่อง ยาว 119-140 คำ (34-40 วินาที) ฮุกคม เก็บคำตอบไว้ที่ payoff และเช็กคะแนนอ่านง่ายให้',
     how: ['วางสคริปต์ต้นแบบ (มีวิธีแกะ transcript ในแท็บ)', 'เลือกนีชและอารมณ์ เช่น ตลก ฮีลใจ เล่าแบบสนุก', 'กด "เขียน 3 สคริปต์" แก้คำในกล่องได้ แล้วกดคัดลอก'], need: 'Gemini key (บนลิงก์ claude.ai ใช้ Claude ไม่ต้องใช้ key)' },
   { tab: 'summary', icon: '📖', title: 'สรุปเรื่องจาก YouTube', what: 'วางลิงก์ YouTube หรือ Shorts แล้ว Gemini ดูคลิปและสรุปเรื่องทีละช่วง จุดพีค ตอนจบ และมุมเล่า commentary',
     how: ['วางลิงก์คลิป YouTube', 'ใส่ Gemini key แล้วกด "สรุปเลย"'], need: 'Gemini key ใช้ได้บนเว็บ GitHub Pages' },
@@ -4334,13 +4375,10 @@ If you can search the web, use it so every fact is real and the angle is fresh (
 
 SCRIPT RULES
 - Language: ${th ? 'Thai: casual spoken Thai, natural like telling a friend, not formal written Thai' : 'English: casual, current words real Americans say today'}. Never say "in America" or name the audience.
-- Hook: the first sentence is sharp and short: a contradiction, a surprising claim, or a curiosity gap. No intro, no "Did you know".
-- Cut every filler word; every sentence pushes the story forward. Relatable: tie it to everyday life.
-- A short re-hook in the middle, then a fast, sharp payoff near the end, then end right away. Add a loop only if it fits naturally.
-- A 13-year-old understands every word. Touch a feeling that fits the story (funny, cute, healing, heartwarming or shocking).
-- Make people want to like and comment without asking them to: no "like", "subscribe" or "comment below".
+${STORY_RULES}
+- Relatable: tie it to everyday life.
 - Length: ${th ? `${lo} to ${hi} Thai characters (spaces not counted)` : `${lo} to ${hi} words`}, about ${sec} seconds read aloud. Count carefully.
-- Facts true, advertiser-friendly, no preaching. Write numbers the way they are spoken.
+- Write numbers the way they are spoken.
 
 Reply with ONE json block and nothing else:
 \`\`\`json
