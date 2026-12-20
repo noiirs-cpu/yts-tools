@@ -1033,7 +1033,7 @@
       <tbody>
         <tr><td><b>Gemini API key</b></td><td><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></td><td>สรุปเรื่องจาก YouTube, เขียนสคริปต์, อัตโนมัติ</td></tr>
         <tr><td><b>YouTube Data API v3 key</b></td><td><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a> (มีคลิปสอนในแท็บดึงคอมเมนต์)</td><td>ดึงคอมเมนต์ YouTube</td></tr>
-        <tr><td><b>Pexels API key</b></td><td><a href="https://www.pexels.com/api/" target="_blank" rel="noopener">pexels.com/api</a></td><td>อัตโนมัติ (ภาพประกอบ)</td></tr>
+        <tr><td><b>Pexels API key</b></td><td><a href="https://www.pexels.com/api/" target="_blank" rel="noopener">pexels.com/api</a></td><td>อัตโนมัติ (ภาพประกอบ) ไม่บังคับ เลือก "ภาพฟรี" ได้โดยไม่ใช้ key</td></tr>
         <tr><td><b>ElevenLabs API key</b></td><td><a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">elevenlabs.io</a></td><td>อัตโนมัติ (เสียงพากย์) แผนฟรี 10,000 เครดิตต่อเดือน ใช้เครดิตของบัญชีตัวเอง</td></tr>
       </tbody>
     </table></div>
@@ -1064,7 +1064,7 @@
         <div><label for="autoLen">ความยาว</label>
           <select id="autoLen"><option value="30">30 วินาที</option><option value="37" selected>34-40 วินาที (แนะนำ)</option><option value="45">45 วินาที</option><option value="60">60 วินาที</option></select></div>
         <div><label for="autoFoot">ภาพประกอบ</label>
-          <select id="autoFoot"><option value="pexels">ภาพจาก Pexels (ฟรี ต้องมี key)</option><option value="mine">คลิปของฉันเอง</option><option value="color">พื้นหลังสี (ไม่ใช้ภาพ)</option></select></div>
+          <select id="autoFoot"><option value="free" selected>ภาพฟรี NASA + Internet Archive + Wikimedia (ไม่ต้องใช้ key)</option><option value="pexels">ภาพจาก Pexels (ฟรี ต้องมี key)</option><option value="mine">คลิปของฉันเอง</option><option value="color">พื้นหลังสี (ไม่ใช้ภาพ)</option></select></div>
         <div><label for="autoVoice">เสียงพากย์</label>
           <select id="autoVoice"><option value="eleven" selected>ElevenLabs (ฟรีเดือนละ 10,000 เครดิต)</option><option value="gemini">เสียง Google (ฟรีแต่จำกัดวันละไม่กี่ครั้ง)</option></select></div>
       </div>
@@ -4314,7 +4314,7 @@ const GUIDE_TOP = [
   { icon: '📚', title: 'ตัวอย่างนีช', what: 'เปิดคลัง Niche Vault ตัวอย่างนีชและช่องจริง ค้นหาได้ ไทย/อังกฤษ' },
   { icon: '⭐', title: 'รีวิว', what: 'ดูผลงานนักเรียนในห้อง wins-เข้าเส้นชัย บน Discord และอัลบั้มรีวิวบน Facebook' },
   { icon: '💬', title: 'ซัพพอร์ต', what: 'ทักแชทหน่อยทาง Messenger หรือติดต่อหน่อย | เพียริค ใน Discord' },
-  { icon: '⚡', title: 'อัตโนมัติ', what: 'พิมพ์ไอเดียเดียว ได้คลิปพร้อมเสียง ภาพ ซับ และ SFX (ต้องใช้ Gemini key, ElevenLabs key และ Pexels key ถ้าจะใช้ภาพจาก Pexels)', tab: 'auto' },
+  { icon: '⚡', title: 'อัตโนมัติ', what: 'พิมพ์ไอเดียเดียว ได้คลิปพร้อมเสียง ภาพ ซับ และ SFX (ต้องใช้ Gemini key, ElevenLabs key ภาพประกอบฟรีจาก NASA, Internet Archive และ Wikimedia ไม่ต้องใช้ key หรือใช้ Pexels key ก็ได้)', tab: 'auto' },
 ];
 const openTab = name => {
   document.querySelector(`.tab[data-tab="${name}"]`)?.click();
@@ -4372,7 +4372,7 @@ let autoCancel = false, autoClipFiles = [];
 const autoRange = (sec, lang) => lang === 'ไทย' ? [Math.round(sec * 8), Math.round(sec * 10)] : [Math.round(sec * 2.2), Math.round(sec * 2.6)];
 const autoSize = (t, lang) => lang === 'ไทย' ? t.replace(/\s+/g, '').length : swWords(t);
 
-const AUTO_PROMPT = ({ idea, lang, sec }) => {
+const AUTO_PROMPT = ({ idea, lang, sec, foot }) => {
   const [lo, hi] = autoRange(sec, lang), th = lang === 'ไทย';
   return `You are the best YouTube Shorts scriptwriter. Turn the channel owner's idea into ONE voice-over script and plan the pictures.
 
@@ -4393,7 +4393,8 @@ Reply with ONE json block and nothing else:
   "title": "catchy title in the script language, under 70 characters",
   "script": "the full voice-over, plain spoken sentences only: no labels, no stage directions, no emojis, no hashtags",${th ? `
   "words": "the same script again with | between every word, the way word-by-word captions should show it: names, places and loanwords stay one word (โอซาก้า, คาเมเลียน)",` : ''}
-  "scenes": ["6 to 8 stock-footage search queries in English, 2 to 4 words each, in story order, concrete things or actions that look good in vertical video, no brands, no famous people; the FIRST one shows one clear subject up close (a person, an animal or one object) for the opening arrow to point at"],
+  "scenes": ["6 to 8 ${foot === 'free' ? "search queries in English for public archives (Wikimedia Commons, NASA, old newsreels), 1 or 2 words each with the main noun FIRST, plain common things that many people have filmed, such as 'elephant', 'escalator', 'lightning storm'" : 'stock-footage search queries in English, 2 to 4 words each, concrete things or actions that look good in vertical video'}, in story order, each one showing what the voice is saying at that moment, no brands, no famous people; the FIRST one shows one clear subject up close (a person, an animal or one object) for the opening arrow to point at"],
+  "scene_starts": ["for each scene in the same order: the first 3 words the voice says when that picture appears, copied exactly from the script; the first one is the start of the script"],
   "sfx": [{"name": "a sound name from the list below", "words": "the 1 to 3 words in the script where it plays, copied exactly"}],
   "description": "1-2 sentence YouTube description in the script language",
   "hashtags": ["#up", "#to", "#five"],
@@ -4404,16 +4405,20 @@ Reply with ONE json block and nothing else:
 For "sfx" pick 0 to 3 sounds, each used once, only where the story really has that moment; an empty list is fine. Sounds: ${Object.entries(AUTO_MOMENTS).map(([n, when]) => `${n} (${when})`).join('; ')}.`;
 };
 
-// Gemini's word-placed sounds -> times: the phrase is looked up in the caption words, ignoring spaces, case and punctuation.
-function autoMoments(sfx, cues) {
+// Phrase -> the time it is spoken: looked up in the caption words, ignoring spaces, case and punctuation.
+function cueFinder(cues) {
   const norm = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, '');
-  const at = [], out = [];
+  const at = [];
   let all = '';
   for (const c of cues) { const w = norm(c.text); all += w; for (let i = 0; i < w.length; i++) at.push(c.s); }
+  return (words, from = 0) => { const w = norm(words), i = w ? all.indexOf(w, at.findIndex(t => t >= from)) : -1; return i < 0 ? null : at[i]; };
+}
+function autoMoments(sfx, cues) {
+  const find = cueFinder(cues), out = [];
   for (const { name, words } of Array.isArray(sfx) ? sfx.map(x => x || {}) : []) {
-    const w = norm(words), i = w ? all.indexOf(w) : -1;
-    if (i < 0 || !Object.hasOwn(AUTO_MOMENTS, name) || out.some(o => o.name === name || Math.abs(o.t - at[i]) < 1)) continue;
-    if (out.push({ name, t: at[i], db: name === 'storm' || name === 'typing' ? -22 : -17, on: 'start' }) === 3) break;
+    const at = find(words);
+    if (at === null || !Object.hasOwn(AUTO_MOMENTS, name) || out.some(o => o.name === name || Math.abs(o.t - at) < 1)) continue;
+    if (out.push({ name, t: at, db: name === 'storm' || name === 'typing' ? -22 : -17, on: 'start' }) === 3) break;
   }
   return out;
 }
@@ -4424,6 +4429,7 @@ function autoParse(text) {
   if (!j || typeof j.script !== 'string' || j.script.trim().length < 20) throw new Error('Gemini ตอบกลับมาไม่ครบ ลองกดสร้างอีกครั้ง');
   j.script = j.script.trim().replace(/^["“]|["”]$/g, '');
   j.scenes = (Array.isArray(j.scenes) ? j.scenes : []).map(q => String(q).split(/\s+/).slice(0, 5).join(' ')).filter(Boolean).slice(0, 8);
+  j.scene_starts = Array.isArray(j.scene_starts) ? j.scene_starts : [];
   j.hashtags = (Array.isArray(j.hashtags) ? j.hashtags : []).map(String).slice(0, 5);
   j.words = typeof j.words === 'string' ? j.words : '';
   return j;
@@ -4644,6 +4650,126 @@ function loadClip(blob) {
   return new Promise((ok, bad) => { v.onloadeddata = () => ok(v); v.onerror = () => bad(new Error('เปิดคลิปภาพประกอบไม่ได้')); });
 }
 
+// Each picture starts on the words it belongs to; scenes whose words can't be found (or come too close) are dropped. null = split evenly.
+function autoSceneWindows(scenes, starts, cues, dur) {
+  const find = cueFinder(cues), kept = [];
+  scenes.forEach((q, k) => {
+    const last = kept.length ? kept[kept.length - 1].t : -9, t = k ? find(starts[k], last) : 0;
+    if (t !== null && t > last + 1.8 && t < dur - 1.8) kept.push({ q, t });
+  });
+  if (kept.length < Math.max(3, scenes.length * 0.6)) return null;
+  return { scenes: kept.map(x => x.q), wins: kept.map((x, k) => [x.t, kept[k + 1]?.t ?? dur]) };
+}
+
+// ── Free pictures without a key: Wikimedia Commons, NASA and Internet Archive (Prelinger + Universal Newsreels) ──
+// Only files free for commercial use and cropping: public domain, CC0 or CC BY. Share-alike (SA) is left out.
+const FREE_MB = 16, FREE_OK = /^(cc0|cc[ -]by [\d.]+|cc[ -]by$|public domain|pd|no restrictions|attribution$)/i;
+const FREE_SKIP = /\b(trump|biden|putin|election|president|protest\w*|war|attack\w*|shelling|shoot\w*|gun\w*|dead|death|kill\w*|corpse|execut\w*|electrocut\w*|nud\w+|naked|sex\w*|porn\w*|surgery|injur\w*|crash\w*|nazi\w*|hitler|terror\w*|robber\w*|robs|logo|asmr|gameplay|tutorial|arrest\w*|raids?|illegal|immigrant\w*|police|cops?|bomb\w*|movie|dream|trailer|episode|speech|interview|press|meeting|benchmark|screencast\w*|diagram|map|cira|goes|satellite\w*)\b/i;
+const freeJson = async u => { const r = await fetch(u, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+const freeText = h => new DOMParser().parseFromString(String(h || ''), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+
+async function commonsSearch(q, kind) {
+  const prop = kind === 'video' ? 'videoinfo&viprop=url|size|extmetadata|derivatives&viextmetadatafilter=' : 'imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1920&iiextmetadatafilter=';
+  const j = await freeJson('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch='
+    + encodeURIComponent(`filetype:${kind === 'video' ? 'video' : 'bitmap'} ${q}`) + '&prop=' + prop + 'LicenseShortName|Artist|ImageDescription|Categories');
+  return Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index).map(p => {
+    const v = (p.videoinfo || p.imageinfo || [])[0] || {}, m = v.extmetadata || {}, lic = freeText(m.LicenseShortName?.value);
+    if (!FREE_OK.test(lic)) return null;
+    let url = kind === 'video' ? null : v.thumburl || v.url, cut = false;
+    if (kind === 'video') {  // the sharpest WebM that stays small; a long one is downloaded only in part
+      const d = (v.derivatives || []).filter(x => /webm/.test(x.type) && x.height >= 360 && x.height <= 1080).sort((a, b) => b.height - a.height);
+      const fit = d.find(x => x.bandwidth * v.duration / 8 < FREE_MB * 1e6) || d.filter(x => x.height >= 480).pop() || d[0];
+      if (fit) { url = fit.src; cut = fit.bandwidth * v.duration / 8 >= FREE_MB * 1e6; }
+    }
+    return url && { id: 'c' + p.pageid, kind, url, cut, dur: v.duration || 0, w: v.width, h: v.height, title: p.title.replace(/^File:|\.\w+$/g, ''),
+      about: freeText(m.ImageDescription?.value).slice(0, 400) + ' ' + (m.Categories?.value || ''), by: freeText(m.Artist?.value).slice(0, 80) || 'Wikimedia Commons', lic, page: v.descriptionurl };
+  }).filter(Boolean);
+}
+async function nasaSearch(q) {
+  const j = await freeJson('https://images-api.nasa.gov/search?media_type=video&page_size=20&q=' + encodeURIComponent(q));
+  return (j.collection?.items || []).map(x => x.data[0]).filter(d => !/copyright|©/i.test(d.description || '')).map(d => ({ id: 'n' + d.nasa_id, kind: 'video', cut: true, dur: 60, w: 1280, h: 720,
+    title: d.title, about: (d.description || '').slice(0, 400) + ' ' + (d.keywords || []).join(' '), by: 'NASA', lic: 'NASA media', page: 'https://images.nasa.gov/details/' + encodeURIComponent(d.nasa_id),
+    find: async () => {
+      const a = (await freeJson('https://images-api.nasa.gov/asset/' + encodeURIComponent(d.nasa_id))).collection.items.map(x => x.href);
+      const f = ['~medium.mp4', '~small.mp4', '~mobile.mp4'].map(s => a.find(h => h.endsWith(s))).find(Boolean);
+      return f && encodeURI(decodeURI(f.replace(/^http:/, 'https:')));
+    } }));
+}
+async function archiveSearch(q) {
+  const words = q.replace(/[^\w\s]/g, ' ').trim().split(/\s+/).join(' AND ');
+  const j = await freeJson('https://archive.org/advancedsearch.php?output=json&rows=10&fl[]=identifier&fl[]=title&sort[]=' + encodeURIComponent('downloads desc')
+    + '&q=' + encodeURIComponent(`mediatype:movies AND collection:(prelinger OR universal_newsreels) AND title:(${words})`));
+  return (j.response?.docs || []).map(d => ({ id: 'a' + d.identifier, kind: 'video', cut: true, dur: 300, w: 640, h: 480, title: String(d.title), about: '', by: 'Internet Archive', lic: 'Public domain',
+    page: 'https://archive.org/details/' + d.identifier,
+    find: async () => {
+      const f = ((await freeJson(`https://archive.org/metadata/${d.identifier}/files`)).result || []).filter(x => /\.mp4$/i.test(x.name)).sort((a, b) => (/\.ia\.mp4$|_512kb/.test(b.name) - /\.ia\.mp4$|_512kb/.test(a.name)) || a.size - b.size)[0];
+      return f && `https://archive.org/cors/${d.identifier}/${f.name.split('/').map(encodeURIComponent).join('/')}`;
+    } }));
+}
+// How well a file fits the query: the main (first) word counts double, a hit in the title twice as much as in the description.
+function freeScore(c, q, need) {
+  const ws = q.toLowerCase().match(/[a-z0-9]+/g) || [], toks = s => s.toLowerCase().match(/[a-z0-9]+/g) || [];
+  const title = toks(c.title), about = toks(c.about), hit = (list, w) => { const s = w.replace(/(ing|es|s)$/, ''); return list.some(x => x === w || (s.length > 2 && x.startsWith(s) && x.length <= w.length + 3)); };
+  let sum = 0, all = 0;
+  ws.forEach((w, i) => { const k = i ? 1 : 2; all += k; sum += hit(title, w) ? k : hit(about, w) ? k / 2 : 0; });
+  const bad = `${c.title} ${c.about}`.match(FREE_SKIP);
+  if (!all || sum / all < 0.5 || (bad && !q.toLowerCase().includes(bad[0].toLowerCase()))) return -1;
+  return sum / all - 0.02 * Math.min(12, Math.max(0, title.length - ws.length)) - (c.kind === 'image' ? 0.3 : 0) - (Math.min(c.w, c.h) < 480 ? 0.3 : 0) - (/\((18|19|20)\d\d\)/.test(c.title) ? 0.4 : 0) + (c.h > c.w ? 0.15 : 0) - (c.dur && c.dur < need ? 0.2 : 0);
+}
+async function freeSearch(q, need) {
+  const run = async s => {
+    const r = await Promise.allSettled([commonsSearch(s, 'video'), nasaSearch(s), archiveSearch(s), commonsSearch(s, 'image')]);
+    return { down: r.every(x => x.status === 'rejected'), list: r.flatMap(x => x.value || []).map(c => ({ ...c, score: freeScore(c, s, need) })).filter(c => c.score >= 0).sort((a, b) => b.score - a.score) };
+  };
+  const a = await run(q), first = q.split(/\s+/)[0];
+  if (a.down) throw new Error('เชื่อมต่อเว็บภาพฟรีไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่');
+  return a.list.length >= 3 || first === q ? a.list : [...a.list, ...(await run(first)).list];
+}
+// Downloads the file, or only its first part when it is long (MP4 and WebM still play up to that point).
+async function freeLoad(c, need) {
+  const url = c.url || await c.find();
+  if (!url) throw new Error('no file');
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 25000);
+  try {
+    const res = await fetch(url, { signal: stop.signal });
+    if (!res.ok) throw new Error(res.status);
+    const size = +res.headers.get('content-length') || 0, parts = [], rd = res.body.getReader();
+    let got = 0, cut = false;
+    for (;;) {
+      const { done, value } = await rd.read().catch(e => { if (!c.cut || got < 2e6) throw e; cut = true; return { done: true }; });  // slow server: use what arrived
+      if (done) break;
+      parts.push(value); got += value.length;
+      if (got >= (c.by === 'Internet Archive' ? 6 : FREE_MB) * 1e6 && (!size || got < size)) { cut = true; rd.cancel().catch(() => {}); break; }
+    }
+    const blob = new Blob(parts, { type: (res.headers.get('content-type') || '').split(';')[0] });
+    if (c.kind === 'image') return { img: await createImageBitmap(blob), off: 0 };
+    const v = await Promise.race([loadClip(blob), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 10000))]);
+    if (!v.videoWidth) throw new Error('no picture');
+    const len = Number.isFinite(v.duration) ? v.duration : need, end = cut && size ? len * got / size * 0.8 : cut ? need + 1 : len;
+    return { v, off: Math.max(0, Math.min(end - need, Math.max(end > 8 ? end * 0.4 : 0.5, c.by === 'NASA' ? 12 : 0))) };  // films open with titles (NASA: a 10 s slate): start further in
+  } finally { clearTimeout(timer); }
+}
+// One picture per window. Searches run together; each file is used once.
+async function freeMedia(queries, wins, note) {
+  const used = new Set(), credits = [], media = wins.map(() => ({ v: null, off: 0 }));
+  const found = await Promise.allSettled(queries.map((q, k) => freeSearch(q, wins[k][1] - wins[k][0])));
+  if (found.every(f => f.status === 'rejected')) throw found[0].reason;
+  let done = 0;
+  await Promise.all(wins.map(async ([a, b], k) => {
+    let tries = 0;
+    for (const c of found[k].value || []) {
+      if (autoCancel || tries >= 3) break;
+      if (used.has(c.id)) continue;
+      used.add(c.id); tries++;
+      try { media[k] = await freeLoad(c, b - a); } catch { continue; }
+      credits[k] = `${k + 1}. "${c.title}" by ${c.by} (${c.lic}) ${c.page}`;
+      break;
+    }
+    note(++done, wins.length);
+  }));
+  return { media, credits: credits.filter(Boolean) };
+}
+
 // Story order: the subtitle words are split into one window per picture, never shorter than ~2 s.
 function autoWindows(cues, dur, n) {
   n = Math.max(1, Math.min(n, Math.floor(dur / 2.2), cues.length || 1));
@@ -4689,15 +4815,15 @@ function smoothBoxes(list, W, H) {
 // Returns [{ t, b, body }] in 1080x1920 pixels: b is what the arrow points at and must never touch (a face, or the
 // whole subject), body is the rest of a person (better not covered). null when nothing clear is found.
 async function autoArrowTrack(m, until, W, H) {
-  if (!m?.v) return null;
+  if (!m?.v && !m?.img) return null;
   const [det, faces] = await Promise.all([objDetector(), faceDetector().catch(() => null)]);
   const v = m.v, w = 270, h = 480, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const c = cv.getContext('2d', { willReadFrequently: true });
   const seek = t => new Promise(r => { const k = setTimeout(r, 1500); v.addEventListener('seeked', () => { clearTimeout(k); r(); }, { once: true }); v.currentTime = t; });
   const times = [], objs = [], fcs = []; let prev = null, prevFace = null;
   for (let t = 0; t <= until + 0.001; t += 0.12) {
-    await seek(((m.off || 0) + t) % Math.max(0.1, v.duration - 0.05));
-    drawCover(c, v, w, h);
+    if (v) await seek(((m.off || 0) + t) % Math.max(0.1, v.duration - 0.05));
+    drawCover(c, v || m.img, w, h, v ? 1 : 1 + 0.02 * t);
     const boxes = (det.detect(cv).detections || []).map(d => ({ ...toBox(d.boundingBox, w, h), score: d.categories?.[0]?.score || 0, label: d.categories?.[0]?.categoryName || '' }))
       .filter(b => boxArea(b) > 0.012);
     let pick = null;
@@ -4805,8 +4931,8 @@ function drawAutoArrow(ctx, W, H, t, a) {
   ctx.restore();
 }
 
-function drawCover(ctx, v, W, H) {
-  const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
+function drawCover(ctx, v, W, H, zoom = 1) {
+  const vw = v.videoWidth || v.width, vh = v.videoHeight || v.height, k = Math.max(W / vw, H / vh) * zoom, w = vw * k, h = vh * k;
   ctx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
 }
 function drawBackdrop(ctx, W, H, t, i) {
@@ -4859,7 +4985,8 @@ async function autoRender(o) {
       if (Math.abs(nx.v.currentTime - (nx.off || 0)) > 0.3) nx.v.currentTime = nx.off || 0;
       nx.v.play().catch(() => {});
     }
-    if (!m.v) { drawBackdrop(pctx, W, H, t, i); have = true; }
+    if (m.img) { drawCover(pctx, m.img, W, H, 1 + 0.02 * (t - o.wins[i][0])); have = true; }  // a photo zooms in slowly
+    else if (!m.v) { drawBackdrop(pctx, W, H, t, i); have = true; }
     else if (m.v.readyState >= 2 && !m.v.seeking) { drawCover(pctx, m.v, W, H); have = true; }
     else if (!have) drawBackdrop(pctx, W, H, t, i);
     ctx.drawImage(pic, 0, 0);
@@ -4897,7 +5024,7 @@ const autoCheck = () => { if (autoCancel) throw new Error('หยุดแล้
   $('autoFoot').addEventListener('change', sync); $('autoVoice').addEventListener('change', sync); sync();
   const g = store.get('gemKey'), px = store.get('pexKey'), el = store.get('elKey');
   if (g) $('autoGemKey').value = g;
-  if (px) $('autoPexKey').value = px;
+  if (px) { $('autoPexKey').value = px; $('autoFoot').value = 'pexels'; sync(); }
   if (el) $('autoElKey').value = el;
   if (g || px || el) $('autoRemember').checked = true;
   elLoadVoices(el);
@@ -4953,7 +5080,7 @@ $('autoBtn').addEventListener('click', async () => {
   try {
     // 1. script + shot list
     autoStep(0, 'run', 'Gemini กำลังเขียน (ประมาณ 20-60 วินาที)');
-    const j = await geminiWrite(AUTO_PROMPT({ idea, lang, sec }), gemKey);
+    const j = await geminiWrite(AUTO_PROMPT({ idea, lang, sec, foot }), gemKey);
     const cand = j.candidates?.[0];
     const text = (cand?.content?.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('').trim();
     if (!text) throw new Error(cand?.finishReason === 'SAFETY' || j.promptFeedback?.blockReason ? 'Gemini ไม่ยอมเขียนเรื่องนี้ (ติดเรื่องความปลอดภัยของเนื้อหา)' : 'Gemini ไม่ได้ตอบกลับมา ลองใหม่อีกครั้ง');
@@ -4990,14 +5117,24 @@ $('autoBtn').addEventListener('click', async () => {
     const dur = (await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await voice.arrayBuffer())).duration;
     await loadThaiDict();
     const cues = toCues(toWords(await scriptChars(voiceFile, plan.script, lang), lang, plan.words), 1);
-    const wins = autoWindows(cues, dur, foot === 'color' ? Math.max(3, plan.scenes.length) : Math.max(1, plan.scenes.length || 6));
+    const told = foot === 'color' ? null : autoSceneWindows(plan.scenes, plan.scene_starts, cues, dur);
+    if (told) plan.scenes = told.scenes;
+    const wins = told?.wins || autoWindows(cues, dur, foot === 'color' ? Math.max(3, plan.scenes.length) : Math.max(1, plan.scenes.length || 6));
 
     // 4. pictures
     i = 3; autoStep(3, 'run');
     const media = wins.map(() => ({ v: null, off: 0 })), credits = [];
-    if (foot === 'pexels') {
+    const queries = wins.map((_, k) => plan.scenes[k] || plan.scenes[k % Math.max(1, plan.scenes.length)] || idea.split(/\s+/).slice(0, 3).join(' '));
+    if (foot === 'free') {
+      autoStep(3, 'run', 'กำลังหาภาพฟรีจาก NASA, Internet Archive และ Wikimedia');
+      const f = await freeMedia(queries, wins, (n, all) => autoStep(3, 'run', `กำลังโหลดภาพฟรี ${n}/${all}`));
+      f.media.forEach((m, k) => media[k] = m); credits.push(...f.credits);
+      const got = credits.length;
+      if (!got) throw new Error('หาภาพฟรีที่ตรงเรื่องไม่ได้ ลองไอเดียอื่น ใช้ Pexels หรือเลือกพื้นหลังสี');
+      const stills = media.filter(m => m.img).length;
+      autoStep(3, 'ok', `ได้ภาพ ${got}/${wins.length} ช่วง${stills ? ` (ภาพนิ่ง ${stills})` : ''}${got < wins.length ? ' ช่วงที่หาไม่ได้ใช้พื้นหลังสีแทน' : ''}`);
+    } else if (foot === 'pexels') {
       const used = new Set();
-      const queries = wins.map((_, k) => plan.scenes[k] || plan.scenes[k % Math.max(1, plan.scenes.length)] || idea.split(/\s+/).slice(0, 3).join(' '));
       for (const [k, [a, b]] of wins.entries()) {
         autoCheck();
         autoStep(3, 'run', `Pexels ภาพที่ ${k + 1}/${wins.length}: ${queries[k]}`);
@@ -5035,7 +5172,7 @@ $('autoBtn').addEventListener('click', async () => {
     autoCheck();
     const style = { size: +$('autoSize').value, pos: 0.5, color: $('autoColor').value, stroke: $('autoStroke').value };
     const arrow = { from: AUTO_POP_AT, to: Math.min(AUTO_POP_AT + 2.3, (wins[1]?.[0] ?? dur) - 0.05), ...AUTO_ARROW_DEFAULT };
-    if (media[0]?.v) {
+    if (media[0]?.v || media[0]?.img) {
       autoStep(4, 'run', 'กำลังหาตัวหลักในภาพแรกให้ลูกศรชี้ (ครั้งแรกโหลดตัวช่วยประมาณ 14 MB)');
       try { const tr = await autoArrowTrack(media[0], arrow.to, 1080, 1920); if (tr) Object.assign(arrow, autoArrowPlan(tr, 1080, 1920)); }
       catch (e) { console.warn('arrow: subject search failed, using the default spot', e); }
@@ -5046,7 +5183,7 @@ $('autoBtn').addEventListener('click', async () => {
     autoStep(4, 'ok', `${Math.round(dur)} วินาที · ${cues.length} คำ${mix.count ? ` · SFX ${mix.count} จุด` : ''}`);
 
     const base = slugify(plan.title || idea, 40) || 'auto-clip', name = `${base}.${out.ext}`;
-    const caption = [plan.description, plan.hashtags.join(' ')].filter(Boolean).join('\n\n');
+    const caption = [plan.description, plan.hashtags.join(' '), foot === 'free' && credits.length && 'Footage credits:\n' + credits.join('\n')].filter(Boolean).join('\n\n');
     const risk = { low: 'ต่ำ', medium: 'กลาง', high: 'สูง' }[String(plan.risk).toLowerCase().split(/\W/)[0]] || plan.risk || '-';
     result.innerHTML = `<strong>✓ ${esc(plan.title || 'คลิปเสร็จแล้ว')}</strong>
       <video controls playsinline src="${URL.createObjectURL(out.blob)}"></video>
@@ -5054,10 +5191,10 @@ $('autoBtn').addEventListener('click', async () => {
         <button type="button" class="dl" data-save="video">ดาวน์โหลดคลิป (.${out.ext})</button>
         <button type="button" class="ghost" data-save="srt">ไฟล์ซับ .srt</button>
         <button type="button" class="ghost" data-save="mp3">เสียงพากย์ .mp3</button>
-        ${credits.length ? '<button type="button" class="ghost" data-save="credits">เครดิตภาพ Pexels</button>' : ''}
+        ${credits.length ? '<button type="button" class="ghost" data-save="credits">เครดิตภาพ</button>' : ''}
       </div>
       <div class="auto-risk hint">🛡️ ความเสี่ยงโดยรวม: <b>${esc(risk)}</b>${plan.risk_note ? ` · ${esc(plan.risk_note)}` : ''}<br>
-        เสียงพากย์สร้างด้วย AI แนะนำให้ติ๊กแจ้งเนื้อหาสังเคราะห์ตอนอัปโหลด${credits.length ? ' และใส่เครดิต Pexels ในคำอธิบาย' : ''} ดูคลิปให้ครบก่อนโพสต์ทุกครั้ง</div>
+        เสียงพากย์สร้างด้วย AI แนะนำให้ติ๊กแจ้งเนื้อหาสังเคราะห์ตอนอัปโหลด${foot === 'free' ? ' เครดิตภาพอยู่ท้ายคำอธิบายแล้ว ห้ามลบ เพราะบางภาพบังคับให้เครดิต และภาพหาอัตโนมัติ เช็กว่าตรงเรื่องก่อนใช้' : credits.length ? ' และใส่เครดิต Pexels ในคำอธิบาย' : ''} ดูคลิปให้ครบก่อนโพสต์ทุกครั้ง</div>
       <label>ชื่อคลิป + คำอธิบาย + แฮชแท็ก</label>
       <textarea rows="4" id="autoCaption">${esc((plan.title ? plan.title + '\n\n' : '') + caption)}</textarea>
       <label>สคริปต์</label>
@@ -5068,7 +5205,7 @@ $('autoBtn').addEventListener('click', async () => {
       video: () => downloadBlob(name, out.blob),
       srt: () => downloadBlob(`${base}.srt`, new Blob([toSrt(cues)], { type: 'text/plain' })),
       mp3: () => downloadBlob(`${base}_voice.mp3`, voice),
-      credits: () => downloadBlob(`${base}_credits.txt`, new Blob([credits.join('\n') + '\n\nPexels License: https://www.pexels.com/license/\n'], { type: 'text/plain' })),
+      credits: () => downloadBlob(`${base}_credits.txt`, new Blob([credits.join('\n') + (foot === 'pexels' ? '\n\nPexels License: https://www.pexels.com/license/\n' : '\n')], { type: 'text/plain' })),
     };
     result.onclick = async e => {
       const s = e.target.closest('[data-save]'), c = e.target.closest('[data-copy]');
