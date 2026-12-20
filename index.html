@@ -567,14 +567,14 @@
   <!-- Footage download: cobalt.tools in a frame, the link is handed over in its address -->
   <section class="card" id="footage" role="tabpanel" hidden>
     <h2>โหลดฟุตเทจจาก IG | TikTok | FB | X</h2>
-    <label for="ftLink">ลิงก์คลิป</label>
-    <input type="text" id="ftLink" inputmode="url" autocomplete="off" placeholder="วางลิงก์ IG, TikTok, Facebook หรือ X ที่นี่">
+    <label for="ftLink">URL ของคลิป</label>
+    <input type="text" id="ftLink" inputmode="url" autocomplete="off" placeholder="https://">
     <button class="primary" id="ftBtn">โหลดฟุตเทจ</button>
     <div class="status" id="ftStatus"></div>
-    <p class="hint" style="margin-top:10px">กดแล้วลิงก์จะไปอยู่ในช่องของ cobalt.tools ด้านล่าง รอเช็กว่าไม่ใช่บอทสักครู่ แล้วกดปุ่ม <b>&gt;&gt;</b> ท้ายช่องเพื่อโหลด
-      ถ้าโหลดไม่ได้ <a id="ftOpen" href="https://cobalt.tools/" target="_blank" rel="noopener">เปิด cobalt.tools ในแท็บใหม่</a> คลิปส่วนตัวโหลดไม่ได้</p>
-    <div id="ftFrame"></div>
-    <p class="hint" style="margin-top:12px">คลิปเป็นของเจ้าของเดิม ขออนุญาตหรือใส่ commentary ของเราเองก่อนใช้ แล้วตรวจที่แท็บ "เช็คกฎ Shorts Commentary"</p>
+    <div id="ftBox" hidden>
+      <p class="hint" style="margin-top:10px">โหลดไม่ได้? <a id="ftOpen" href="https://cobalt.tools/" target="_blank" rel="noopener">เปิดในแท็บใหม่</a> · คลิปเป็นของเจ้าของเดิม เช็คกฎก่อนใช้</p>
+      <div id="ftFrame"></div>
+    </div>
   </section>
 
   <!-- YouTube policy check for commentary -->
@@ -2254,17 +2254,16 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
   document.querySelectorAll('[role=tabpanel]').forEach(p => p.hidden = p.id !== t.dataset.tab);
   store.set('tab', t.dataset.tab);
 }));
-// cobalt.tools reads the link after # and fills its own box. The frame loads only when the tab is first opened.
-function cobaltFrame(link = '') {
-  const url = 'https://cobalt.tools/' + (link && '#' + link), f = document.createElement('iframe');
+// cobalt.tools reads the link after # and fills its own box. The tab shows only the URL box until the button is pressed.
+function cobaltFrame(link) {
+  const url = 'https://cobalt.tools/#' + link, f = document.createElement('iframe');
   f.className = 'cobalt'; f.title = 'cobalt.tools'; f.allow = 'clipboard-read; clipboard-write'; f.src = url;
-  $('ftFrame').replaceChildren(f); $('ftOpen').href = url;
+  $('ftFrame').replaceChildren(f); $('ftOpen').href = url; $('ftBox').hidden = false;
 }
-document.querySelector('.tab[data-tab=footage]').addEventListener('click', () => { if (!$('ftFrame').firstChild) cobaltFrame(); });
 $('ftBtn').addEventListener('click', () => {
   const link = $('ftLink').value.match(/https?:\/\/[^\s"'<>]+/i)?.[0], st = $('ftStatus');  // share text often has words around the link
   st.className = link ? 'status' : 'status err';
-  st.textContent = link ? 'ใส่ลิงก์ให้แล้ว กด >> ในกล่องด้านล่างเพื่อโหลด' : 'กรุณาวางลิงก์คลิปที่ขึ้นต้นด้วย https://';
+  st.textContent = link ? 'รอสักครู่ แล้วกด >> ท้ายลิงก์ในกล่องด้านล่างเพื่อโหลด' : 'กรุณาวางลิงก์คลิปที่ขึ้นต้นด้วย https://';
   if (link) cobaltFrame(link);
 });
 $('ftLink').addEventListener('keydown', e => { if (e.key === 'Enter') $('ftBtn').click(); });
