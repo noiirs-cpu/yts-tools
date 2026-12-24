@@ -878,8 +878,6 @@
     <button class="primary" id="swBtn">เขียนสคริปต์</button>
     <div class="status" id="swStatus"></div>
     <div class="result" id="swResult" hidden></div>
-    <p class="hint" style="margin-top:10px"><a href="#" id="swPromptLink">คัดลอกพรอมต์ไปวางใน Gemini / Claude / ChatGPT เอง</a></p>
-    <div class="panel" id="swPanel" hidden></div>
   </section>
 
   <!-- CapCut + Claude Code install guide: students download no-ii-skill.md and give it to Claude Code -->
@@ -2547,8 +2545,7 @@ function setupAnalyze(data, baseName) {
         <a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">เปิด ChatGPT</a>
         <a class="ghost" href="https://gemini.google.com/app" target="_blank" rel="noopener">เปิด Gemini</a>
         <a class="ghost" href="${url}" download="${esc(baseName)}_วิเคราะห์.txt">ดาวน์โหลดเป็นไฟล์ .txt</a>
-      </div>
-      <details><summary>ดูพรอมต์ที่ใช้</summary><pre class="prompt">${esc(ANALYZE_PROMPT)}</pre></details>`;
+      </div>`;
   });
 }
 
@@ -2603,8 +2600,7 @@ async function showPromptPanel(panel, text, fileName, howTo, links = AI_LINKS) {
     <p>${howTo}</p>
     <div class="actions">
       ${links}
-    </div>
-    <pre class="prompt">${esc(text)}</pre>`;
+    </div>`;
   panel.querySelector('.copy-again').addEventListener('click', async e => {
     const b = e.currentTarget;
     b.textContent = (await copyText(text)) ? 'คัดลอกแล้ว ✓' : 'คัดลอกไม่ได้';
@@ -4121,22 +4117,8 @@ const STORY_RULES = `- Before writing, fix two things: the ONE question the hook
 - Facts must be true and advertiser-friendly. Never invent a fact, number or quote to add drama. No preaching.
 - Before you answer, check the script against every rule above and rewrite what fails.`;
 
-// The page sends a topic: one script about it. The YTS Tools MCP also sends a reference (ref): 3 scripts in its style.
-const WRITER_PROMPT = ({ ref, niche, vibe }) => `You are the best YouTube Shorts scriptwriter for an American audience.
-
-${ref ? `REFERENCE (a script or transcript that got great views; it may be a long-video transcript):
-"""
-${ref}
-"""
-
-Study why it worked: the hook type, pacing, structure, the feeling it creates, and the payoff.
-Then write 3 brand-new Shorts scripts in that style, ${niche ? `each with a different story or angle within this topic: ${niche}` : 'each on a different topic close to the reference niche'}.
-Do NOT retell the reference: no same topic, facts, or sentences. If you can search the web, use it to make sure each topic is real and not already overdone on YouTube; otherwise rely on what you know. Pick fresh angles.`
-: `TOPIC: ${niche}
-
-Write ONE Shorts script about this topic. Do not ask questions back: pick the most surprising true story or angle in it and write. If you can search the web, use it to check the facts; otherwise use only facts you are sure of.
-
-STEP 1, HOOK (Triple Hook, three beats in this order):
+// Her script-writing skill, in every script prompt here. Never shown on the page.
+const SCRIPT_SKILL = `STEP 1, HOOK (Triple Hook, three beats in this order):
 - Context: the first half of the first sentence already says what this is about.
 - Lean: one reason to keep listening: a number or proof, a problem they have, something they want, or a shock.
 - Snapback: the next sentence pulls the other way, with a true fact against what they now expect. It sharpens the question and never answers it.
@@ -4160,7 +4142,25 @@ STEP 4, WRITE FOR THE EAR:
 
 STEP 5, HUMANIZER:
 - Read it aloud as a person telling a friend and rewrite what sounds like AI or an ad: "not X, but Y" contrasts, deep closing sayings, forced lists of three, dashes, repeated sentence openings, inflated claims.
-- Keep the planned reloops, the jokes and the real details. Then count the words again.`}
+- Keep the planned reloops, the jokes and the real details. Then count the words again.
+- For a Thai script, say the reloops the way Thais talk ("แต่ไม่มีใครบอกส่วนนี้").`;
+
+// The page sends a topic: one script about it. The YTS Tools MCP also sends a reference (ref): 3 scripts in its style.
+const WRITER_PROMPT = ({ ref, niche, vibe }) => `You are the best YouTube Shorts scriptwriter for an American audience.
+
+${ref ? `REFERENCE (a script or transcript that got great views; it may be a long-video transcript):
+"""
+${ref}
+"""
+
+Study why it worked: the hook type, pacing, structure, the feeling it creates, and the payoff.
+Then write 3 brand-new Shorts scripts in that style, ${niche ? `each with a different story or angle within this topic: ${niche}` : 'each on a different topic close to the reference niche'}.
+Do NOT retell the reference: no same topic, facts, or sentences. If you can search the web, use it to make sure each topic is real and not already overdone on YouTube; otherwise rely on what you know. Pick fresh angles.`
+: `TOPIC: ${niche}
+
+Write ONE Shorts script about this topic. Do not ask questions back: pick the most surprising true story or angle in it and write. If you can search the web, use it to check the facts; otherwise use only facts you are sure of.
+
+${SCRIPT_SKILL}`}
 
 RULES
 ${STORY_RULES}
@@ -4201,6 +4201,15 @@ const swEase = t => {
   const sents = Math.max(1, (t.match(/[.!?]+(?=["”’']*(\s|$))/g) || []).length);
   return { score: Math.round(206.835 - 1.015 * words.length / sents - 84.6 * words.reduce((a, w) => a + swSyll(w), 0) / words.length),
     long: [...new Set(words.map(w => w.toLowerCase()).filter(w => swSyll(w) >= 3))] };
+};
+
+// Show only the title, the script and its Thai translation: the notes about hooks and reloops stay hidden.
+const swClean = text => {
+  const script = text.match(/```(?:text)?\s*[\s\S]*?```/)?.[0];
+  if (!script) return text;
+  const title = text.match(/^\s*\*\*สคริปต์.*$/m)?.[0].trim() || '';
+  const thai = text.slice(text.indexOf(script) + script.length).match(/\*\*คำแปลไทย[\s\S]*?(?=\n[\s*]*ทำไมถึงเวิร์ก|$)/)?.[0].trim() || '';
+  return [title, script, thai].filter(Boolean).join('\n\n');
 };
 
 function renderWriter(text) {
@@ -4256,8 +4265,8 @@ $('swBtn').addEventListener('click', async () => {
       const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ code, topic: niche, vibe: $('swVibe').value.trim() }) }).catch(() => null);
       const j = await r?.json().catch(() => null);
       if (r?.status === 401) { store.set('ytsCode', null); $('swCodeBox').hidden = false; throw new Error('รหัส YTS ไม่ถูกต้อง ใส่ใหม่อีกครั้ง'); }
-      if (!j?.text) { await swPrompt(); throw new Error(`${j?.error || 'ต่อ AI ไม่ได้'} ระหว่างนี้คัดลอกพรอมต์ด้านล่างไปวางใน Gemini ได้`); }
-      store.set('ytsCode', code); $('swCodeBox').hidden = true; $('swPanel').hidden = true;
+      if (!j?.text) throw new Error(j?.error || 'ต่อ AI ไม่ได้ ลองใหม่อีกครั้ง');
+      store.set('ytsCode', code); $('swCodeBox').hidden = true;
       text = j.text;
     } else {
       status.textContent = `Gemini กำลังเขียนสคริปต์... (ประมาณ 30-90 วินาที)`;
@@ -4269,7 +4278,7 @@ $('swBtn').addEventListener('click', async () => {
     result.innerHTML = `<p class="hint sw-note">✏️ สคริปต์ที่ได้เป็นตัวตั้งต้นนะคะ ไม่ชอบตรงไหน แก้ในกล่องสคริปต์ได้เลย
       ทั้งเปลี่ยนคำ ตัดประโยค หรือเขียนฮุกใหม่ ระบบนับคำให้ใหม่ทุกครั้งที่แก้ และปุ่มคัดลอกจะคัดลอกฉบับที่แก้แล้ว
       ถ้าไม่ชอบทั้งหมด กด "เขียนสคริปต์" อีกครั้งเพื่อได้ฉบับใหม่</p>
-      <p class="hint sw-note">⚠️ AI จำปี ชื่อ และตัวเลขผิดได้ เช็กข้อเท็จจริงก่อนทำคลิปทุกครั้ง</p><div class="md">${renderWriter(text)}</div>`;
+      <p class="hint sw-note">⚠️ AI จำปี ชื่อ และตัวเลขผิดได้ เช็กข้อเท็จจริงก่อนทำคลิปทุกครั้ง</p><div class="md">${renderWriter(swClean(text))}</div>`;
     const boxes = [...result.querySelectorAll('.sw-edit')], counts = [...result.querySelectorAll('.sw-count')];
     const recount = i => {
       const w = swWords(boxes[i].value), ok = w >= 119 && w <= 140, ease = swEase(boxes[i].value);
@@ -4291,9 +4300,6 @@ $('swBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-const swPrompt = () => showPromptPanel($('swPanel'), WRITER_PROMPT({ niche: $('swNiche').value.trim() || '(ใส่หัวข้อที่นี่)', vibe: $('swVibe').value.trim() }),
-  'script-writer.txt', 'เปิด Gemini, Claude หรือ ChatGPT แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง');
-$('swPromptLink').addEventListener('click', e => { e.preventDefault(); swPrompt(); });
 
 // ═════════════ CapCut + Claude install guide ═════════════
 // The file students give to Claude Code is embedded here so the page works offline and on the link.
@@ -4318,7 +4324,7 @@ const GUIDE_ITEMS = [
     how: ['เลือกนีชและจำนวนคลิป', 'กด "สร้างคำสั่งหาคลิป"', 'กด "เปิด Claude Code" แล้ววางคำสั่ง'], need: 'โหลดอัตโนมัติต้องใช้ Claude Code (Desktop)' },
   { tab: 'footage', icon: '⬇️', title: 'โหลดฟุตเทจ', what: 'วางลิงก์คลิปจาก IG, TikTok, Facebook หรือ X แล้วโหลดผ่าน cobalt.tools ในหน้านี้ได้เลย',
     how: ['วางลิงก์คลิป', 'กด "โหลดฟุตเทจ"', 'กด >> ในกล่อง cobalt.tools แล้วเลือกที่เก็บไฟล์'], need: 'ไม่ต้องใช้ key' },
-  { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'ใส่หัวข้อแล้วได้สคริปต์พร้อมคำแปลไทยเลย ยาว 119-140 คำ (34-40 วินาที) ฮุกคม เก็บคำตอบไว้ที่ payoff และเช็กคะแนนอ่านง่ายให้',
+  { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'ใส่หัวข้อแล้วได้สคริปต์พร้อมคำแปลไทยเลย ยาว 119-140 คำ (34-40 วินาที)',
     how: ['พิมพ์หัวข้อ แล้วเลือกอารมณ์ เช่น ตลก ฮีลใจ (ไม่บังคับ)', 'กด "เขียนสคริปต์" รอประมาณครึ่งนาที', 'แก้คำในกล่องได้ เช็กข้อเท็จจริง แล้วกดคัดลอก'], need: 'ไม่ต้องใช้ key ใช้ได้วันละ 5 สคริปต์' },
   { tab: 'summary', icon: '📖', title: 'สรุปเรื่องจาก YouTube', what: 'วางลิงก์ YouTube หรือ Shorts แล้ว Gemini ดูคลิปและสรุปเรื่องทีละช่วง จุดพีค ตอนจบ และมุมเล่า commentary',
     how: ['วางลิงก์คลิป YouTube', 'ใส่ Gemini key แล้วกด "สรุปเลย"'], need: 'Gemini key ใช้ได้บนเว็บ GitHub Pages' },
@@ -4412,6 +4418,9 @@ If you can search the web, use it so every fact is real and the angle is fresh (
 SCRIPT RULES
 - Language: ${th ? 'Thai: casual spoken Thai, natural like telling a friend, not formal written Thai' : 'English: casual, current words real Americans say today'}. Never say "in America" or name the audience.
 ${STORY_RULES}
+
+${SCRIPT_SKILL}
+
 - Relatable: tie it to everyday life.
 - Length: ${th ? `${lo} to ${hi} Thai characters (spaces not counted)` : `${lo} to ${hi} words`}, about ${sec} seconds read aloud. Count carefully.
 - Write numbers the way they are spoken.
