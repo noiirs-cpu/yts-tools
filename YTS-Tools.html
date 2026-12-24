@@ -2597,7 +2597,10 @@ $('voiceBtn').addEventListener('click', async () => {
 });
 
 // Shared result box for prompt tools: auto-copy, copy again, .txt download, AI links, preview.
-async function showPromptPanel(panel, text, fileName, howTo, extraLinks = '') {
+const AI_LINKS = `<a class="dl" href="https://gemini.google.com/app" target="_blank" rel="noopener">เปิด Gemini</a>
+      <a class="ghost" href="https://claude.ai/new" target="_blank" rel="noopener">เปิด Claude</a>
+      <a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">เปิด ChatGPT</a>`;
+async function showPromptPanel(panel, text, fileName, howTo, links = AI_LINKS) {
   const ok = await copyText(text);
   const fileUrl = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   panel.hidden = false;
@@ -2609,10 +2612,7 @@ async function showPromptPanel(panel, text, fileName, howTo, extraLinks = '') {
     </div>
     <p>${howTo}</p>
     <div class="actions">
-      <a class="dl" href="https://gemini.google.com/app" target="_blank" rel="noopener">เปิด Gemini</a>
-      <a class="ghost" href="https://claude.ai/new" target="_blank" rel="noopener">เปิด Claude</a>
-      <a class="ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">เปิด ChatGPT</a>
-      ${extraLinks}
+      ${links}
     </div>
     <pre class="prompt">${esc(text)}</pre>`;
   panel.querySelector('.copy-again').addEventListener('click', async e => {
@@ -3604,8 +3604,8 @@ $('clipBtn').addEventListener('click', async () => {
   }
   store.set('clipNiche', niche); store.set('clipCount', String(count));
   await showPromptPanel(panel, CLIP_PROMPT(niche, count), 'clip-prompt_' + slugify(niche, 50) + '.txt',
-    'เปิด Claude Code หรือ Claude Desktop (แท็บ Code) แล้วกด Ctrl+V วางคำสั่ง AI จะหาคลิปและโหลดผ่าน cobalt.tools ลงเครื่องให้ ถ้าใช้ Gemini หรือ ChatGPT จะได้แค่รายการลิงก์ เอาลิงก์ไปวางโหลดเองที่ cobalt.tools ได้',
-    '<a class="ghost" href="https://cobalt.tools" target="_blank" rel="noopener">เปิดเว็บแมว</a>');
+    'เปิด Claude Code หรือ Claude Desktop (แท็บ Code) แล้วกด Ctrl+V วางคำสั่ง AI จะหาคลิปและโหลดผ่าน cobalt.tools ลงเครื่องให้',
+    '<a class="dl" href="https://claude.ai/code" target="_blank" rel="noopener">เปิด Claude Code</a>');
 });
 $('niche').addEventListener('keydown', e => { if (e.key === 'Enter') $('voiceBtn').click(); });
 
@@ -4311,7 +4311,7 @@ const GUIDE_ITEMS = [
   { tab: 'keywords', icon: '🔑', title: 'หาคีย์เวิร์ด', what: 'สร้างพรอมต์หาคีย์เวิร์ดที่คนค้นจริง 6 หมวด พร้อมไอเดียคลิปที่มีโอกาสไวรัล',
     how: ['เลือกนีชและกลุ่มคนดู', 'กด "สร้างพรอมต์คีย์เวิร์ด"', 'วางใน Gemini หรือ Claude'], need: 'ไม่ต้องใช้ key' },
   { tab: 'clips', icon: '🎬', title: 'หาคลิป X / IG', what: 'สร้างคำสั่งให้ Claude Code หาคลิปที่เอนเกจเมนต์ดีจาก X, IG, Facebook, TikTok ที่ทำ commentary ได้ แล้วโหลดลงเครื่อง',
-    how: ['เลือกนีชและจำนวนคลิป', 'กด "สร้างคำสั่งหาคลิป"', 'วางใน Claude Code หรือกด "เปิดเว็บแมว" (cobalt.tools) เพื่อโหลดเอง'], need: 'โหลดอัตโนมัติต้องใช้ Claude Code (Desktop)' },
+    how: ['เลือกนีชและจำนวนคลิป', 'กด "สร้างคำสั่งหาคลิป"', 'กด "เปิด Claude Code" แล้ววางคำสั่ง'], need: 'โหลดอัตโนมัติต้องใช้ Claude Code (Desktop)' },
   { tab: 'footage', icon: '⬇️', title: 'โหลดฟุตเทจ', what: 'วางลิงก์คลิปจาก IG, TikTok, Facebook หรือ X แล้วโหลดผ่าน cobalt.tools ในหน้านี้ได้เลย',
     how: ['วางลิงก์คลิป', 'กด "โหลดฟุตเทจ"', 'กด >> ในกล่อง cobalt.tools แล้วเลือกที่เก็บไฟล์'], need: 'ไม่ต้องใช้ key' },
   { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'ใส่หัวข้อแล้วได้สคริปต์พร้อมคำแปลไทยเลย ยาว 119-140 คำ (34-40 วินาที) ฮุกคม เก็บคำตอบไว้ที่ payoff และเช็กคะแนนอ่านง่ายให้',
