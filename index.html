@@ -885,6 +885,10 @@
       </ol>
     </details>
     <p class="hint" id="swClaudeNote" hidden>บนลิงก์นี้ Claude เขียนให้เลย ไม่ต้องใช้ key (ครั้งแรกจะมีหน้าต่างขออนุญาต กดอนุญาตได้เลย)</p>
+    <div id="swCodeBox" hidden>
+      <label for="swCode">ใส่รหัส YTS อีกครั้ง <span style="font-weight:400;color:var(--muted)">ครั้งเดียว เพื่อใช้ AI เขียนสคริปต์</span></label>
+      <input type="text" id="swCode" placeholder="YTS-XXXX-XXXX" autocomplete="off">
+    </div>
     <button class="primary" id="swBtn">เขียนสคริปต์</button>
     <div class="status" id="swStatus"></div>
     <div class="result" id="swResult" hidden></div>
@@ -2188,7 +2192,7 @@ $('gateForm').addEventListener('submit', async e => {
   const state = accessState(h);
   if (state === 'invalid') { status.textContent = 'รหัสไม่ถูกต้อง หรือถูกยกเลิกแล้ว ติดต่อทีมเพื่อขอรหัส'; return; }
   if (state === 'expired') { status.textContent = expiredMsg(h); return; }
-  store.set('ytsAccess', h);
+  store.set('ytsAccess', h); store.set('ytsCode', code); // the script writer's server needs the code itself
   status.className = 'status'; status.textContent = '';
   unlock();
   showAccessNote(h);
@@ -4113,7 +4117,7 @@ const sumPrompt = () => showPromptPanel($('sumPanel'), SUMMARY_PROMPT({ link: $(
 $('sumPromptLink').addEventListener('click', e => { e.preventDefault(); sumPrompt(); });
 
 // ═════════════ Script writer: a topic -> one script ═════════════
-// Claude (on the claude.ai link) or Gemini (key remembered in another tab) writes by the rules
+// Claude (on the claude.ai link), Gemini (key remembered in another tab) or else the free AI on our Worker writes by the rules
 // below; the script comes back in its own text block so the page can count words and offer a copy button.
 const SW_VIBES = ['ตลก', 'เสียดสี', 'น่ารัก', 'ฮีลใจ', 'ใจฟู', 'ซึ้ง', 'ช็อก / ไม่น่าเชื่อ', 'สะใจ', 'พอใจ', 'เล่าแบบสนุก'];
 
@@ -4236,14 +4240,19 @@ sampleReady.then(sample => {
   swSample = sample;
   $('swClaudeNote').hidden = false;
 });
+const SCRIPT_URL = 'https://yts-tools-mcp.yts-tools-mcp.workers.dev/script'; // free Workers AI, 5 scripts a day per code
 $('swNiche').addEventListener('keydown', e => { if (e.key === 'Enter') $('swBtn').click(); });
 $('swBtn').addEventListener('click', async () => {
   const btn = $('swBtn'), status = $('swStatus'), result = $('swResult');
-  const niche = $('swNiche').value.trim(), key = store.get('gemKey'); // no key box here: a key remembered in another tab is used, else the prompt opens in Gemini
+  const niche = $('swNiche').value.trim(), key = store.get('gemKey'); // no key box here: a key remembered in another tab is used, else the free AI
   status.className = 'status'; status.textContent = '';
   const fail = msg => { status.className = 'status err'; status.textContent = msg; };
   if (!niche) { $('swNiche').focus(); return fail('กรุณาใส่หัวข้อก่อน'); }
-  if (!swSample && !key) return promptToGemini(swPrompt);
+  let code = store.get('ytsCode');
+  if (!swSample && !key && !code) { // signed in before the page kept the code
+    code = $('swCode').value.trim();
+    if (!code) { $('swCodeBox').hidden = false; $('swCode').focus(); return fail('ใส่รหัส YTS ของคุณอีกครั้ง แล้วกดเขียนสคริปต์'); }
+  }
   btn.disabled = true; result.hidden = true;
   try {
     const prompt = WRITER_PROMPT({ niche, vibe: $('swVibe').value.trim() });
@@ -4256,6 +4265,14 @@ $('swBtn').addEventListener('click', async () => {
           : e?.code === 'rate_limited' ? 'ใช้ Claude ถี่เกินไป รอสักครู่แล้วลองใหม่' : (e?.message || 'Claude เขียนไม่สำเร็จ ลองใหม่อีกครั้ง'));
       }
       if (!text) throw new Error('Claude ไม่ได้ตอบกลับมา ลองใหม่อีกครั้ง');
+    } else if (!key) {
+      status.textContent = 'AI กำลังเขียนสคริปต์และตรวจแก้ให้... (ประมาณ 20-60 วินาที)';
+      const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ code, topic: niche, vibe: $('swVibe').value.trim() }) }).catch(() => null);
+      const j = await r?.json().catch(() => null);
+      if (r?.status === 401) { store.set('ytsCode', null); $('swCodeBox').hidden = false; throw new Error('รหัส YTS ไม่ถูกต้อง ใส่ใหม่อีกครั้ง'); }
+      if (!j?.text) { await swPrompt(); throw new Error(`${j?.error || 'ต่อ AI ไม่ได้'} ระหว่างนี้คัดลอกพรอมต์ด้านล่างไปวางใน Gemini ได้`); }
+      store.set('ytsCode', code); $('swCodeBox').hidden = true; $('swPanel').hidden = true;
+      text = j.text;
     } else {
       status.textContent = `Gemini กำลังเขียนสคริปต์... (ประมาณ 30-90 วินาที)`;
       const j = await geminiWrite(prompt, key);
@@ -4265,7 +4282,8 @@ $('swBtn').addEventListener('click', async () => {
     }
     result.innerHTML = `<p class="hint sw-note">✏️ สคริปต์ที่ได้เป็นตัวตั้งต้นนะคะ ไม่ชอบตรงไหน แก้ในกล่องสคริปต์ได้เลย
       ทั้งเปลี่ยนคำ ตัดประโยค หรือเขียนฮุกใหม่ ระบบนับคำให้ใหม่ทุกครั้งที่แก้ และปุ่มคัดลอกจะคัดลอกฉบับที่แก้แล้ว
-      ถ้าไม่ชอบทั้งหมด กด "เขียนสคริปต์" อีกครั้งเพื่อได้ฉบับใหม่</p><div class="md">${renderWriter(text)}</div>`;
+      ถ้าไม่ชอบทั้งหมด กด "เขียนสคริปต์" อีกครั้งเพื่อได้ฉบับใหม่</p>
+      <p class="hint sw-note">⚠️ AI จำปี ชื่อ และตัวเลขผิดได้ เช็กข้อเท็จจริงก่อนทำคลิปทุกครั้ง</p><div class="md">${renderWriter(text)}</div>`;
     const boxes = [...result.querySelectorAll('.sw-edit')], counts = [...result.querySelectorAll('.sw-count')];
     const recount = i => {
       const w = swWords(boxes[i].value), ok = w >= 119 && w <= 140, ease = swEase(boxes[i].value);
@@ -4315,7 +4333,7 @@ const GUIDE_ITEMS = [
   { tab: 'footage', icon: '⬇️', title: 'โหลดฟุตเทจ', what: 'วางลิงก์คลิปจาก IG, TikTok, Facebook หรือ X แล้วโหลดผ่าน cobalt.tools ในหน้านี้ได้เลย',
     how: ['วางลิงก์คลิป', 'กด "โหลดฟุตเทจ"', 'กด >> ในกล่อง cobalt.tools แล้วเลือกที่เก็บไฟล์'], need: 'ไม่ต้องใช้ key' },
   { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'ใส่หัวข้อแล้วได้สคริปต์พร้อมคำแปลไทยเลย ยาว 119-140 คำ (34-40 วินาที) ฮุกคม เก็บคำตอบไว้ที่ payoff และเช็กคะแนนอ่านง่ายให้',
-    how: ['พิมพ์หัวข้อ แล้วเลือกอารมณ์ เช่น ตลก ฮีลใจ (ไม่บังคับ)', 'กด "เขียนสคริปต์"', 'ใน Gemini กด Ctrl+V แล้วกดส่ง ได้สคริปต์พร้อมคำแปลไทย'], need: 'ไม่ต้องใช้ key (เว็บคัดลอกพรอมต์แล้วเปิด Gemini ให้)' },
+    how: ['พิมพ์หัวข้อ แล้วเลือกอารมณ์ เช่น ตลก ฮีลใจ (ไม่บังคับ)', 'กด "เขียนสคริปต์" รอประมาณครึ่งนาที', 'แก้คำในกล่องได้ เช็กข้อเท็จจริง แล้วกดคัดลอก'], need: 'ไม่ต้องใช้ key ใช้ได้วันละ 5 สคริปต์' },
   { tab: 'summary', icon: '📖', title: 'สรุปเรื่องจาก YouTube', what: 'วางลิงก์ YouTube หรือ Shorts แล้ว Gemini ดูคลิปและสรุปเรื่องทีละช่วง จุดพีค ตอนจบ และมุมเล่า commentary',
     how: ['วางลิงก์คลิป YouTube', 'ใส่ Gemini key แล้วกด "สรุปเลย"'], need: 'Gemini key ใช้ได้บนเว็บ GitHub Pages' },
   { tab: 'policy', icon: '🛡️', title: 'เช็คกฎ Shorts Commentary', what: 'เช็คว่าคลิป commentary เสี่ยงผิดกฎ YouTube หรือลิขสิทธิ์ไหม ระดับไหน ข้อหาอะไร และต้องแก้ตรงไหน',
