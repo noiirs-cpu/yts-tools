@@ -862,26 +862,16 @@
     <div class="panel" id="sumPanel" hidden></div>
   </section>
 
-  <!-- Script writer: a proven script or transcript -> 3 new scripts in that style (Gemini, viewer's own key) -->
+  <!-- Script writer: a topic -> one script -->
   <section class="card" id="writer" role="tabpanel" hidden>
-    <h2>เขียนสคริปต์จากสคริปต์ที่ยอดวิวดี</h2>
-    <details class="howto">
-      <summary>วิธีแกะสคริปต์จาก transcript (คลิปยาว / คลิปสั้น)</summary>
-      <ol class="hint" style="margin:12px 0 4px;padding-left:22px;line-height:1.9">
-        <li><b>คลิปสั้น (Shorts):</b> คัดลอกลิงก์ เช่น youtube.com/<b>shorts/</b>ABC123 แล้วเปลี่ยน <b>shorts/</b> เป็น <b>watch?v=</b> จะได้ youtube.com/<b>watch?v=</b>ABC123 (หรือวางลิงก์ในช่องด้านล่าง แล้วกดเปิดหน้า watch ได้เลย)</li>
-        <li><b>คลิปยาว:</b> เปิดคลิปตามปกติ ใช้ลิงก์ watch อยู่แล้ว</li>
-        <li>ใต้คลิป กด <b>...เพิ่มเติม</b> (ส่วนคำอธิบาย) เลื่อนลงไป กด <b>แสดงข้อความถอดเสียง</b> (Show transcript)</li>
-        <li>กล่องข้อความจะขึ้นด้านขวา กด <b>⋮</b> ที่หัวกล่อง แล้วเลือก <b>สลับการประทับเวลา</b> (Toggle timestamps) เพื่อซ่อนเวลา</li>
-        <li>ลากคลุมข้อความทั้งหมด กด Ctrl+C แล้วมาวางในช่องสคริปต์ต้นแบบด้านล่าง</li>
-      </ol>
-      <p class="hint" style="margin:0">ถ้าไม่มีปุ่มแสดงข้อความถอดเสียง แปลว่าคลิปนั้นไม่มีซับ ลองคลิปอื่น คลิปยาววางทั้งเรื่องได้เลย ระบบจะดูโครงเรื่องแล้วย่อเป็นสคริปต์ Shorts ให้</p>
-      <label for="swLink">แปลงลิงก์ Shorts เป็นหน้า watch</label>
-      <input type="text" id="swLink" placeholder="https://youtube.com/shorts/...">
-      <div class="actions" style="margin-top:8px"><a class="ghost" id="swOpen" href="#" target="_blank" rel="noopener" hidden>เปิดหน้า watch</a>
-        <span class="hint" id="swWatch" style="margin:0"></span></div>
-    </details>
-    <details class="howto">
-      <summary>เกณฑ์ 7 ข้อที่ระบบใช้เขียนสคริปต์</summary>
+    <h2>เขียนสคริปต์จากหัวข้อ</h2>
+    <label for="swNiche">หัวข้อ</label>
+    <input type="text" id="swNiche" placeholder="เช่น ทำไมนกฟลามิงโกเป็นสีชมพู, Kodak กับกล้องดิจิทัลตัวแรก">
+    <label for="swVibe">อารมณ์ของสคริปต์ <span style="font-weight:400;color:var(--muted)">ไม่บังคับ</span></label>
+    <input type="text" id="swVibe" placeholder="ไม่ใส่ = ให้ AI เลือกให้เหมาะกับเรื่อง">
+    <div class="quick" id="swVibeQuick"></div>
+    <details class="howto" style="margin-top:14px">
+      <summary>สกิลที่ระบบใช้เขียนสคริปต์</summary>
       <ol class="hint" style="margin:12px 0 4px;padding-left:22px;line-height:1.9">
         <li><b>ฮุกหยุดนิ้ว:</b> ทำให้อยากรู้โดยไม่ใช้คำถาม</li>
         <li><b>ดูต่อจนจบ:</b> มีเดิมพัน และตึงขึ้นเรื่อยๆ</li>
@@ -890,26 +880,15 @@
         <li><b>ภาษาคนจริง:</b> ฟังเหมือนเล่าให้เพื่อนฟัง ไม่เหมือน AI</li>
         <li><b>คำง่าย:</b> เด็กฟังแล้วเข้าใจ คะแนนอ่านง่าย 90 ขึ้นไป</li>
         <li><b>คำตอบอยู่ที่ payoff:</b> ไม่เฉลยก่อนช่วงท้าย และไม่มีประโยคขอไลก์หรือกดติดตาม</li>
+        <li><b>Triple Hook:</b> บอกว่าเรื่องอะไร ทำให้อยากฟังต่อ แล้วหักกลับ</li>
+        <li><b>Curiosity reloops:</b> ประโยคดึงคนดูต่อ 1-2 จุดกลางคลิป</li>
       </ol>
     </details>
-    <label for="swRef">สคริปต์ต้นแบบที่ยอดวิวดี <span style="font-weight:400;color:var(--muted)">จากช่องตัวเองหรือช่องคู่แข่ง วาง transcript ได้เลย</span></label>
-    <textarea id="swRef" rows="7" placeholder="วางสคริปต์หรือ transcript ที่นี่"></textarea>
-    <div class="hint" id="swRefCount" style="margin:4px 0 0"></div>
-    <label for="swNiche">นีช / หัวข้อที่อยากได้ <span style="font-weight:400;color:var(--muted)">ไม่บังคับ</span></label>
-    <input type="text" id="swNiche" placeholder="เช่น Animals, Japan facts, Food, Family">
-    <label for="swVibe">อารมณ์ของสคริปต์</label>
-    <input type="text" id="swVibe" placeholder="ไม่ใส่ = ให้ AI เลือกให้เหมาะกับเรื่อง">
-    <div class="quick" id="swVibeQuick"></div>
-    <div id="swKeyBox">
-      <label for="swKey">Gemini API key <span style="font-weight:400;color:var(--muted)">ขอฟรีที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></span></label>
-      <input type="password" id="swKey" placeholder="ไม่ใส่ก็ได้ กดปุ่มแล้วเว็บจะคัดลอกพรอมต์และเปิด Gemini ให้" autocomplete="off">
-      <label class="check"><input type="checkbox" id="swRemember"> จำ key ไว้ในเบราว์เซอร์นี้ (ไม่ต้องติ๊ก ถ้าใช้เครื่องร่วมกับคนอื่น)</label>
-    </div>
     <p class="hint" id="swClaudeNote" hidden>บนลิงก์นี้ Claude เขียนให้เลย ไม่ต้องใช้ key (ครั้งแรกจะมีหน้าต่างขออนุญาต กดอนุญาตได้เลย)</p>
-    <button class="primary" id="swBtn">เขียน 3 สคริปต์</button>
+    <button class="primary" id="swBtn">เขียนสคริปต์</button>
     <div class="status" id="swStatus"></div>
     <div class="result" id="swResult" hidden></div>
-    <p class="hint" style="margin-top:10px">ไม่มี key? <a href="#" id="swPromptLink">คัดลอกพรอมต์ไปวางใน Gemini / Claude / ChatGPT เอง</a></p>
+    <p class="hint" style="margin-top:10px"><a href="#" id="swPromptLink">คัดลอกพรอมต์ไปวางใน Gemini / Claude / ChatGPT เอง</a></p>
     <div class="panel" id="swPanel" hidden></div>
   </section>
 
@@ -1047,7 +1026,7 @@
     <div class="gd-wrap"><table class="gd-table">
       <thead><tr><th>Key</th><th>ขอที่ไหน</th><th>ใช้กับ</th></tr></thead>
       <tbody>
-        <tr><td><b>Gemini API key</b></td><td><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></td><td>สรุปเรื่องจาก YouTube, เขียนสคริปต์, อัตโนมัติ</td></tr>
+        <tr><td><b>Gemini API key</b></td><td><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a></td><td>สรุปเรื่องจาก YouTube, อัตโนมัติ</td></tr>
         <tr><td><b>YouTube Data API v3 key</b></td><td><a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a> (มีคลิปสอนในแท็บดึงคอมเมนต์)</td><td>ดึงคอมเมนต์ YouTube</td></tr>
         <tr><td><b>Pexels API key</b></td><td><a href="https://www.pexels.com/api/" target="_blank" rel="noopener">pexels.com/api</a></td><td>อัตโนมัติ (ภาพประกอบ) ไม่บังคับ เลือก "ภาพฟรี" ได้โดยไม่ใช้ key</td></tr>
         <tr><td><b>ElevenLabs API key</b></td><td><a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">elevenlabs.io</a></td><td>อัตโนมัติ (เสียงพากย์) แผนฟรี 10,000 เครดิตต่อเดือน ใช้เครดิตของบัญชีตัวเอง</td></tr>
@@ -4133,9 +4112,9 @@ const sumPrompt = () => showPromptPanel($('sumPanel'), SUMMARY_PROMPT({ link: $(
   'story-summary_youtube.txt', 'เปิด Gemini แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง Gemini ดูคลิป YouTube จากลิงก์ได้เลย');
 $('sumPromptLink').addEventListener('click', e => { e.preventDefault(); sumPrompt(); });
 
-// ═════════════ Script writer: proven script -> 3 new scripts in that style ═════════════
-// Gemini (viewer's own key) studies why the reference worked and writes three new scripts by the rules
-// below; each script comes back in its own text block so the page can count words and offer a copy button.
+// ═════════════ Script writer: a topic -> one script ═════════════
+// Claude (on the claude.ai link) or Gemini (key remembered in another tab) writes by the rules
+// below; the script comes back in its own text block so the page can count words and offer a copy button.
 const SW_VIBES = ['ตลก', 'เสียดสี', 'น่ารัก', 'ฮีลใจ', 'ใจฟู', 'ซึ้ง', 'ช็อก / ไม่น่าเชื่อ', 'สะใจ', 'พอใจ', 'เล่าแบบสนุก'];
 
 // The script rules both prompts share (the 7 script criteria, Dec 2026).
@@ -4152,16 +4131,46 @@ const STORY_RULES = `- Before writing, fix two things: the ONE question the hook
 - Facts must be true and advertiser-friendly. Never invent a fact, number or quote to add drama. No preaching.
 - Before you answer, check the script against every rule above and rewrite what fails.`;
 
+// The page sends a topic: one script about it. The YTS Tools MCP also sends a reference (ref): 3 scripts in its style.
 const WRITER_PROMPT = ({ ref, niche, vibe }) => `You are the best YouTube Shorts scriptwriter for an American audience.
 
-REFERENCE (a script or transcript that got great views; it may be a long-video transcript):
+${ref ? `REFERENCE (a script or transcript that got great views; it may be a long-video transcript):
 """
 ${ref}
 """
 
 Study why it worked: the hook type, pacing, structure, the feeling it creates, and the payoff.
-Then write 3 brand-new Shorts scripts in that style, each on a different topic${niche ? ` within this niche: ${niche}` : ' close to the reference niche'}.
-Do NOT retell the reference: no same topic, facts, or sentences. If you can search the web, use it to make sure each topic is real and not already overdone on YouTube; otherwise rely on what you know. Pick fresh angles.
+Then write 3 brand-new Shorts scripts in that style, ${niche ? `each with a different story or angle within this topic: ${niche}` : 'each on a different topic close to the reference niche'}.
+Do NOT retell the reference: no same topic, facts, or sentences. If you can search the web, use it to make sure each topic is real and not already overdone on YouTube; otherwise rely on what you know. Pick fresh angles.`
+: `TOPIC: ${niche}
+
+Write ONE Shorts script about this topic. Do not ask questions back: pick the most surprising true story or angle in it and write. If you can search the web, use it to check the facts; otherwise use only facts you are sure of.
+
+STEP 1, HOOK (Triple Hook, three beats in this order):
+- Context: the first half of the first sentence already says what this is about.
+- Lean: one reason to keep listening: a number or proof, a problem they have, something they want, or a shock.
+- Snapback: the next sentence pulls the other way, with a true fact against what they now expect. It sharpens the question and never answers it.
+Example: "Kodak built the first digital camera. It could have made them a fortune. They hid it."
+
+STEP 2, STORYTELLING:
+- Someone or something to follow: who, what they want, what blocks them.
+- Order: hook, setting (where, when, who), stakes, it gets harder, twist, payoff that answers the hook, optional loop line back into the hook.
+- Something new every 6 to 8 seconds. Join events by cause ("but", "so"), never "and then".
+- Real, exact details (year, name, place, amount). Show what happened; never say it is amazing.
+
+STEP 3, CURIOSITY RELOOPS (1 or 2 in the middle, never the same type twice, where the story slows down or right before a twist):
+- Missing piece: "But nobody tells you this part" / "Here's the piece you're missing" / "But there's one thing most people overlook".
+- Escalation, only when something bigger really follows: "But that's not even the craziest part" / "Now, here's the part that blew my mind" / "And this is where things get interesting".
+- The method: "Here's exactly how they do it" / "This is the part that makes it work" / "Let me show you how to do it in the next 30 seconds" (only for a how-to).
+- Fit the words to the story first ("But the engineers missed one thing"). The very next sentence delivers what the line promised.
+
+STEP 4, WRITE FOR THE EAR:
+- One idea per sentence, easy to read aloud. Write hard numbers as words. Put the key word at the end of the sentence.
+- Every sentence has a picture to show; change or cut one that has none.
+
+STEP 5, HUMANIZER:
+- Read it aloud as a person telling a friend and rewrite what sounds like AI or an ad: "not X, but Y" contrasts, deep closing sayings, forced lists of three, dashes, repeated sentence openings, inflated claims.
+- Keep the planned reloops, the jokes and the real details. Then count the words again.`}
 
 RULES
 ${STORY_RULES}
@@ -4170,18 +4179,20 @@ ${STORY_RULES}
 - Feeling of each script: ${vibe || 'pick the one that fits each story best'}.
 - Length: 119 to 140 words per script (34 to 40 seconds at 3.5 words per second). Count carefully.
 
-OUTPUT FORMAT (notes in Thai, scripts in English), exactly like this for each script:
-**สคริปต์ 1: (ชื่อเรื่องภาษาไทย)**
+OUTPUT FORMAT (notes in Thai, scripts in English), exactly like this${ref ? ' for each script' : ''}:
+**สคริปต์${ref ? ' 1' : ''}: (ชื่อเรื่องภาษาไทย)**
 อารมณ์: ... | ฮุกแบบ: ...
 คำถามในใจคนดู: ... | คำตอบที่ payoff: ...
 \`\`\`text
 (the script, English, ready to read aloud, no labels)
 \`\`\`
-ทำไมถึงเวิร์ก: (ภาษาไทย 1-2 ประโยค: ฮุก, payoff, ทำไมคนจะอยากคอมเมนต์)
+${ref ? '' : 'Reloop: ... (ประโยคไหน แบบไหน)\n'}**คำแปลไทย**
+(แปลทั้งสคริปต์ ทีละประโยค ภาษาพูด)
+ทำไมถึงเวิร์ก: (ภาษาไทย 1-2 ประโยค: ฮุก, payoff, ทำไมคนจะอยากคอมเมนต์)${ref ? `
 
 Then finish with:
 **สิ่งที่สคริปต์ต้นแบบทำได้ดี**
-- (3 ข้อ ภาษาไทย)`;
+- (3 ข้อ ภาษาไทย)` : ''}`;
 
 const swWords = t => (t.trim().match(/\S+/g) || []).length;
 // shortcut: syllables come from a spelling rule, off by one on odd words; use a dictionary if single words ever matter.
@@ -4223,39 +4234,22 @@ let swSample = null;
 sampleReady.then(sample => {
   if (!sample) return;
   swSample = sample;
-  $('swKeyBox').hidden = true; $('swClaudeNote').hidden = false;
+  $('swClaudeNote').hidden = false;
 });
-{
-  const k = store.get('gemKey');
-  if (k) { $('swKey').value = k; $('swRemember').checked = true; }
-}
-$('swRef').addEventListener('input', () => {
-  const w = swWords($('swRef').value);
-  $('swRefCount').textContent = w ? `${w.toLocaleString()} คำ` : '';
-});
-$('swLink').addEventListener('input', () => {
-  const v = $('swLink').value.trim();
-  let id = null;
-  try { id = v ? extractVideoId(v) : null; } catch { id = null; }
-  const url = id ? `https://www.youtube.com/watch?v=${id}` : '';
-  $('swOpen').hidden = !id; $('swOpen').href = url || '#';
-  $('swWatch').textContent = v && !id ? 'อ่านลิงก์นี้ไม่ได้' : url;
-});
-
+$('swNiche').addEventListener('keydown', e => { if (e.key === 'Enter') $('swBtn').click(); });
 $('swBtn').addEventListener('click', async () => {
   const btn = $('swBtn'), status = $('swStatus'), result = $('swResult');
-  const ref = $('swRef').value.trim(), key = $('swKey').value.trim();
+  const niche = $('swNiche').value.trim(), key = store.get('gemKey'); // no key box here: a key remembered in another tab is used, else the prompt opens in Gemini
   status.className = 'status'; status.textContent = '';
   const fail = msg => { status.className = 'status err'; status.textContent = msg; };
-  if (swWords(ref) < 20) return fail('กรุณาวางสคริปต์ต้นแบบ (อย่างน้อยสัก 20 คำ)');
+  if (!niche) { $('swNiche').focus(); return fail('กรุณาใส่หัวข้อก่อน'); }
   if (!swSample && !key) return promptToGemini(swPrompt);
-  if (!swSample) store.set('gemKey', $('swRemember').checked ? key : null);
   btn.disabled = true; result.hidden = true;
   try {
-    const prompt = WRITER_PROMPT({ ref, niche: $('swNiche').value.trim(), vibe: $('swVibe').value.trim() });
+    const prompt = WRITER_PROMPT({ niche, vibe: $('swVibe').value.trim() });
     let text;
     if (swSample) {
-      status.textContent = 'Claude กำลังแกะสไตล์และเขียน 3 สคริปต์... (ประมาณ 30-90 วินาที)';
+      status.textContent = `Claude กำลังเขียนสคริปต์... (ประมาณ 30-90 วินาที)`;
       try { text = (await swSample(prompt, { modelTier: 'complex' })).text.trim(); }
       catch (e) {
         throw new Error(e?.code === 'not_granted' ? 'ยังไม่ได้อนุญาตให้ Claude เขียนในหน้านี้ กดปุ่มอีกครั้งแล้วกดอนุญาต'
@@ -4263,7 +4257,7 @@ $('swBtn').addEventListener('click', async () => {
       }
       if (!text) throw new Error('Claude ไม่ได้ตอบกลับมา ลองใหม่อีกครั้ง');
     } else {
-      status.textContent = 'Gemini กำลังแกะสไตล์และเขียน 3 สคริปต์... (ประมาณ 30-90 วินาที)';
+      status.textContent = `Gemini กำลังเขียนสคริปต์... (ประมาณ 30-90 วินาที)`;
       const j = await geminiWrite(prompt, key);
       const cand = j.candidates?.[0];
       text = (cand?.content?.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join('').trim();
@@ -4271,7 +4265,7 @@ $('swBtn').addEventListener('click', async () => {
     }
     result.innerHTML = `<p class="hint sw-note">✏️ สคริปต์ที่ได้เป็นตัวตั้งต้นนะคะ ไม่ชอบตรงไหน แก้ในกล่องสคริปต์ได้เลย
       ทั้งเปลี่ยนคำ ตัดประโยค หรือเขียนฮุกใหม่ ระบบนับคำให้ใหม่ทุกครั้งที่แก้ และปุ่มคัดลอกจะคัดลอกฉบับที่แก้แล้ว
-      ถ้าไม่ชอบทั้งหมด กด "เขียน 3 สคริปต์" อีกครั้งเพื่อได้ชุดใหม่</p><div class="md">${renderWriter(text)}</div>`;
+      ถ้าไม่ชอบทั้งหมด กด "เขียนสคริปต์" อีกครั้งเพื่อได้ฉบับใหม่</p><div class="md">${renderWriter(text)}</div>`;
     const boxes = [...result.querySelectorAll('.sw-edit')], counts = [...result.querySelectorAll('.sw-count')];
     const recount = i => {
       const w = swWords(boxes[i].value), ok = w >= 119 && w <= 140, ease = swEase(boxes[i].value);
@@ -4293,7 +4287,7 @@ $('swBtn').addEventListener('click', async () => {
   btn.disabled = false;
 });
 
-const swPrompt = () => showPromptPanel($('swPanel'), WRITER_PROMPT({ ref: $('swRef').value.trim() || '(วางสคริปต์ต้นแบบที่นี่)', niche: $('swNiche').value.trim(), vibe: $('swVibe').value.trim() }),
+const swPrompt = () => showPromptPanel($('swPanel'), WRITER_PROMPT({ niche: $('swNiche').value.trim() || '(ใส่หัวข้อที่นี่)', vibe: $('swVibe').value.trim() }),
   'script-writer.txt', 'เปิด Gemini, Claude หรือ ChatGPT แล้วกด Ctrl+V วางพรอมต์ แล้วกดส่ง');
 $('swPromptLink').addEventListener('click', e => { e.preventDefault(); swPrompt(); });
 
@@ -4320,8 +4314,8 @@ const GUIDE_ITEMS = [
     how: ['เลือกนีชและจำนวนคลิป', 'กด "สร้างคำสั่งหาคลิป"', 'วางใน Claude Code หรือกด "เปิดเว็บแมว" (cobalt.tools) เพื่อโหลดเอง'], need: 'โหลดอัตโนมัติต้องใช้ Claude Code (Desktop)' },
   { tab: 'footage', icon: '⬇️', title: 'โหลดฟุตเทจ', what: 'วางลิงก์คลิปจาก IG, TikTok, Facebook หรือ X แล้วโหลดผ่าน cobalt.tools ในหน้านี้ได้เลย',
     how: ['วางลิงก์คลิป', 'กด "โหลดฟุตเทจ"', 'กด >> ในกล่อง cobalt.tools แล้วเลือกที่เก็บไฟล์'], need: 'ไม่ต้องใช้ key' },
-  { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'วางสคริปต์หรือ transcript ที่ยอดวิวดี (ช่องเราหรือคู่แข่ง) แล้วได้สคริปต์ใหม่สไตล์เดียวกัน 3 เรื่อง ยาว 119-140 คำ (34-40 วินาที) ฮุกคม เก็บคำตอบไว้ที่ payoff และเช็กคะแนนอ่านง่ายให้',
-    how: ['วางสคริปต์ต้นแบบ (มีวิธีแกะ transcript ในแท็บ)', 'เลือกนีชและอารมณ์ เช่น ตลก ฮีลใจ เล่าแบบสนุก', 'กด "เขียน 3 สคริปต์" แก้คำในกล่องได้ แล้วกดคัดลอก'], need: 'Gemini key (บนลิงก์ claude.ai ใช้ Claude ไม่ต้องใช้ key)' },
+  { tab: 'writer', icon: '✍️', title: 'เขียนสคริปต์', what: 'ใส่หัวข้อแล้วได้สคริปต์พร้อมคำแปลไทยเลย ยาว 119-140 คำ (34-40 วินาที) ฮุกคม เก็บคำตอบไว้ที่ payoff และเช็กคะแนนอ่านง่ายให้',
+    how: ['พิมพ์หัวข้อ แล้วเลือกอารมณ์ เช่น ตลก ฮีลใจ (ไม่บังคับ)', 'กด "เขียนสคริปต์"', 'ใน Gemini กด Ctrl+V แล้วกดส่ง ได้สคริปต์พร้อมคำแปลไทย'], need: 'ไม่ต้องใช้ key (เว็บคัดลอกพรอมต์แล้วเปิด Gemini ให้)' },
   { tab: 'summary', icon: '📖', title: 'สรุปเรื่องจาก YouTube', what: 'วางลิงก์ YouTube หรือ Shorts แล้ว Gemini ดูคลิปและสรุปเรื่องทีละช่วง จุดพีค ตอนจบ และมุมเล่า commentary',
     how: ['วางลิงก์คลิป YouTube', 'ใส่ Gemini key แล้วกด "สรุปเลย"'], need: 'Gemini key ใช้ได้บนเว็บ GitHub Pages' },
   { tab: 'policy', icon: '🛡️', title: 'เช็คกฎ Shorts Commentary', what: 'เช็คว่าคลิป commentary เสี่ยงผิดกฎ YouTube หรือลิขสิทธิ์ไหม ระดับไหน ข้อหาอะไร และต้องแก้ตรงไหน',
